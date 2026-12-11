@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7B5A3C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Waktu Solat &amp; Arah Kiblat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Pemboleh ubah tema masjid gangsa/emas & latar belakang arabes krim */
+    :root {
+      --bronze-deep: #4A311B;
+      --bronze-mid: #7B5A3C;
+      --bronze-gold: #B88B56;
+      --cream-bg: #FAF7F2;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-soft: #F6F0E6;
+      --ink-main: #251B12;
+      --ink-muted: #685543;
+      --border-soft: rgba(123, 90, 60, 0.2);
+      --border-strong: rgba(123, 90, 60, 0.42);
+      --done-bg: #E8F5EC;
+      --done-ink: #1B6838;
+      --shadow-card: 0 10px 26px rgba(48, 33, 19, 0.08);
+      --shadow-header: 0 10px 28px rgba(42, 28, 16, 0.16);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink-main);
+      background-color: var(--cream-bg);
+      overflow-x: hidden;
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    /* Latar belakang corak arabes krim lembut */
+    .arabesque-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(184, 139, 86, 0.13), transparent 60%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(123, 90, 60, 0.045) 0px,
+          rgba(123, 90, 60, 0.045) 1px,
+          transparent 1px,
+          transparent 18px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(123, 90, 60, 0.045) 0px,
+          rgba(123, 90, 60, 0.045) 1px,
+          transparent 1px,
+          transparent 18px
+        );
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Header gangsa/emas dengan tanglung & siluet masjid */
+    .hero-header {
+      position: relative;
+      background: linear-gradient(175deg, var(--bronze-deep) 0%, var(--bronze-mid) 62%, #9B744D 100%);
+      color: #FFFFFF;
+      padding: calc(18px + var(--safe-top)) 16px 88px;
+      text-align: center;
+      overflow: hidden;
+      box-shadow: var(--shadow-header);
+    }
+
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.16;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(60deg, rgba(255, 232, 194, 0.35) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(-60deg, rgba(255, 232, 194, 0.35) 0 1px, transparent 1px 22px);
+    }
+
+    .lantern {
+      position: absolute;
+      top: calc(6px + var(--safe-top));
+      width: clamp(32px, 8.5vw, 44px);
+      height: auto;
+      pointer-events: none;
+      opacity: 0.92;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+    }
+
+    .lantern.left { left: 12px; }
+    .lantern.right { right: 12px; }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 240, 214, 0.28);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFF4E0;
+    }
+
+    /* Tajuk tiga baris: Waktu Solat / & / Arah Kiblat */
+    .title-three-lines {
+      margin: 10px 0 0;
+      font-size: clamp(27px, 7.2vw, 35px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+    }
+
+    .title-three-lines .line-amp {
+      display: block;
+      font-size: clamp(16px, 4.4vw, 21px);
+      font-weight: 600;
+      color: #F9E3BE;
+      margin: 2px 0;
+    }
+
+    .title-three-lines .line-part {
+      display: block;
+    }
+
+    .date-info {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* Jam digital lurus melintang & butang 24 Jam / 12 Jam di bawahnya */
+    .clock-panel {
+      margin-top: 16px;
+      background: rgba(34, 21, 10, 0.36);
+      border: 1px solid rgba(255, 240, 214, 0.24);
+      border-radius: 18px;
+      padding: 12px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .clock-horizontal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 4px;
+      white-space: nowrap;
+    }
+
+    .clock-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #F7E4C3;
+      flex-shrink: 0;
+    }
+
+    .clock-digits {
+      font-size: clamp(21px, 6vw, 28px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .format-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .format-btn {
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .format-btn.active {
+      background: #FFFFFF;
+      color: var(--bronze-deep);
+      border-color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .mosque-silhouette {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 78px;
+      pointer-events: none;
+    }
+
+    /* Susunan kad utama */
+    .main-cards {
+      position: relative;
+      z-index: 2;
+      margin-top: -46px;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .card-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bronze-mid);
+    }
+
+    /* Pemilih Zon JAKIM */
+    .zone-select {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFDF9;
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .zone-summary {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card-soft);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .zone-code {
+      flex-shrink: 0;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--bronze-mid);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .zone-areas {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-main);
+      overflow-wrap: anywhere;
+    }
+
+    .sync-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--bronze-deep);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Kiraan Undur Waktu Seterusnya */
+    .next-box {
+      background: linear-gradient(135deg, var(--bronze-deep) 0%, #866241 100%);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .next-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #F8E3C0;
+    }
+
+    .next-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .next-name {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .next-time {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #FFE7BE;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cd-item {
+      background: var(--card-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .cd-num {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--bronze-deep);
+    }
+
+    .cd-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Jadual 7 Waktu & Rekod Solat Fardu */
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(123, 90, 60, 0.14);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--bronze-mid), #2E854E);
+      transition: width 0.25s ease;
+    }
+
+    .prayer-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prayer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #FFFDF9;
+      border: 1px solid var(--border-soft);
+    }
+
+    .prayer-row.is-next {
+      background: #FBF1E4;
+      border-color: var(--bronze-mid);
+      box-shadow: 0 4px 12px rgba(123, 90, 60, 0.12);
+    }
+
+    .prayer-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .prayer-note {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .prayer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .prayer-clock {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--bronze-deep);
+    }
+
+    .fardu-btn {
+      min-width: 48px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fardu-btn.done {
+      background: var(--done-bg);
+      border-color: #2B844C;
+      color: var(--done-ink);
+    }
+
+    /* Tetapan Bunyi Notifikasi & Fail MP3 */
+    .sound-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sound-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFDF9;
+      cursor: pointer;
+    }
+
+    .sound-choice.selected {
+      border-color: var(--bronze-mid);
+      background: #FBF1E4;
+    }
+
+    .sound-choice input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--bronze-mid);
+      flex-shrink: 0;
+    }
+
+    .sound-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .sound-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .mp3-box {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--card-soft);
+      border: 1px dashed var(--border-strong);
+      margin-bottom: 12px;
+    }
+
+    .mp3-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--bronze-deep);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mp3-info {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      word-break: break-word;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .helper-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(123, 90, 60, 0.07);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    /* Kompas & Sudut Arah Kiblat */
+    .qibla-card-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--card-soft);
+      border: 1px solid var(--border-soft);
+    }
+
+    .compass-dial {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFFFF 55%, #EFE4D4 100%);
+      border: 2px solid var(--bronze-mid);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compass-n {
+      position: absolute;
+      top: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--bronze-deep);
+    }
+
+    .compass-needle {
+      width: 4px;
+      height: 36px;
+      background: linear-gradient(to top, rgba(123, 90, 60, 0.25), #B43729);
+      border-radius: 4px;
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+
+    .compass-needle::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: -5px;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 9px solid #B43729;
+    }
+
+    .qibla-angle {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--bronze-deep);
+    }
+
+    .qibla-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .toast-banner {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink-main);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="arabesque-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="hero-header">
+      <div class="hero-pattern" aria-hidden="true"></div>
+
+      <!-- Tanglung Kiri -->
+      <svg class="lantern left" viewBox="0 0 64 120" fill="none" aria-hidden="true">
+        <line x1="32" y1="0" x2="32" y2="16" stroke="#FFF4E0" stroke-width="3" />
+        <path d="M22 24C22 18 42 18 42 24L48 32H16L22 24Z" fill="#FFF4E0" />
+        <rect x="20" y="34" width="24" height="44" rx="8" stroke="#FFF4E0" stroke-width="3" fill="rgba(255,244,224,0.18)" />
+        <line x1="32" y1="36" x2="32" y2="76" stroke="#FFF4E0" stroke-width="2" />
+        <polygon points="18,80 46,80 38,94 26,94" fill="#FFF4E0" />
+        <circle cx="32" cy="100" r="4" fill="#FFF4E0" />
+      </svg>
+
+      <!-- Tanglung Kanan -->
+      <svg class="lantern right" viewBox="0 0 64 120" fill="none" aria-hidden="true">
+        <line x1="32" y1="0" x2="32" y2="16" stroke="#FFF4E0" stroke-width="3" />
+        <path d="M22 24C22 18 42 18 42 24L48 32H16L22 24Z" fill="#FFF4E0" />
+        <rect x="20" y="34" width="24" height="44" rx="8" stroke="#FFF4E0" stroke-width="3" fill="rgba(255,244,224,0.18)" />
+        <line x1="32" y1="36" x2="32" y2="76" stroke="#FFF4E0" stroke-width="2" />
+        <polygon points="18,80 46,80 38,94 26,94" fill="#FFF4E0" />
+        <circle cx="32" cy="100" r="4" fill="#FFF4E0" />
+      </svg>
+
+      <div class="hero-content">
+        <div class="hero-badge">Waktu Solat Malaysia</div>
+        <h1 class="title-three-lines">
+          <span class="line-part">Waktu Solat</span>
+          <span class="line-amp">&amp;</span>
+          <span class="line-part">Arah Kiblat</span>
+        </h1>
+        <div class="date-info" id="dateReadout">Memuatkan tarikh...</div>
+
+        <!-- Jam digital lurus melintang & pilihan 24 Jam / 12 Jam di bawahnya -->
+        <div class="clock-panel">
+          <div class="clock-horizontal-bar">
+            <span class="clock-label">Waktu Semasa</span>
+            <span class="clock-digits" id="liveClock">--:--:--</span>
+          </div>
+          <div class="format-buttons" role="group" aria-label="Pilihan format masa">
+            <button type="button" class="format-btn" id="btn24h" onclick="setTimeFormat('24')">24 Jam</button>
+            <button type="button" class="format-btn" id="btn12h" onclick="setTimeFormat('12')">12 Jam</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Siluet Kubah & Menara Masjid -->
+      <svg class="mosque-silhouette" viewBox="0 0 540 90" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M0,90 L0,48 C18,48 28,36 36,24 L36,12 L42,6 L48,12 L48,24 C56,36 66,48 84,48 L120,48 L120,38 C120,24 146,24 146,38 L146,48 L178,48 C182,22 215,8 270,8 C325,8 358,22 362,48 L394,48 L394,38 C394,24 420,24 420,38 L420,48 L456,48 C474,48 484,36 492,24 L492,12 L498,6 L504,12 L504,24 C512,36 522,48 540,48 L540,90 Z"
+          fill="#FAF7F2"
+        />
+      </svg>
+    </header>
+
+    <main class="main-cards">
+      <!-- Pemilih Zon JAKIM -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Zon Waktu Solat (JAKIM)</h2>
+          <span class="card-badge" id="zoneBadge">SGR01</span>
+        </div>
+        <select id="zoneSelect" class="zone-select" aria-label="Pilih Zon Waktu Solat"></select>
+        <div class="zone-summary">
+          <span class="zone-code" id="zoneCodeChip">SGR01</span>
+          <div class="zone-areas" id="zoneAreasText">SELANGOR — Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam</div>
+        </div>
+        <div class="sync-bar">
+          <span id="syncStatus">Menyelaraskan jadual waktu solat...</span>
+          <button type="button" class="btn-sm" onclick="refreshPrayerTimes(true)">Kemaskini</button>
+        </div>
+      </section>
+
+      <!-- Kiraan Undur Waktu Seterusnya -->
+      <section class="card">
+        <div class="next-box">
+          <div class="next-kicker">Waktu Solat Seterusnya</div>
+          <div class="next-row">
+            <span class="next-name" id="nextPrayerName">Subuh</span>
+            <span class="next-time" id="nextPrayerTime">--:--</span>
+          </div>
+        </div>
+        <div class="countdown-grid">
+          <div class="cd-item">
+            <div class="cd-num" id="cdHours">00</div>
+            <div class="cd-unit">Jam</div>
+          </div>
+          <div class="cd-item">
+            <div class="cd-num" id="cdMinutes">00</div>
+            <div class="cd-unit">Minit</div>
+          </div>
+          <div class="cd-item">
+            <div class="cd-num" id="cdSeconds">00</div>
+            <div class="cd-unit">Saat</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Jadual 7 Waktu & Rekod Solat Fardu Harian -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Jadual Waktu Solat &amp; Rekod Fardu</h2>
+          <span class="card-badge" id="farduCount">0 / 5 Solat</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="farduProgress"></div>
+        </div>
+        <div class="prayer-rows" id="prayerRows"></div>
+      </section>
+
+      <!-- Tetapan Bunyi Notifikasi & Muat Naik MP3 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Bunyi Notifikasi Masuk Waktu</h2>
+          <span class="card-badge" id="soundBadge">Azan Penuh</span>
+        </div>
+
+        <div class="sound-choices">
+          <label class="sound-choice" id="choice-azan_penuh">
+            <input type="radio" name="soundMode" value="azan_penuh" onchange="setSoundMode('azan_penuh')" />
+            <div>
+              <div class="sound-name">Azan Penuh</div>
+              <div class="sound-desc">Memainkan fail MP3 azan anda jika dimuat naik, atau melodi azan terbina dalam.</div>
+            </div>
+          </label>
+
+          <label class="sound-choice" id="choice-notifikasi_biasa">
+            <input type="radio" name="soundMode" value="notifikasi_biasa" onchange="setSoundMode('notifikasi_biasa')" />
+            <div>
+              <div class="sound-name">Bunyi Notifikasi Biasa</div>
+              <div class="sound-desc">Dua nada jelas seperti bunyi notifikasi mesej masuk.</div>
+            </div>
+          </label>
+
+          <label class="sound-choice" id="choice-senyap">
+            <input type="radio" name="soundMode" value="senyap" onchange="setSoundMode('senyap')" />
+            <div>
+              <div class="sound-name">Senyap</div>
+              <div class="sound-desc">Tiada bunyi dimainkan apabila masuk waktu.</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="mp3-box">
+          <div class="sound-name">Fail MP3 Azan Penuh Anda</div>
+          <div class="sound-desc">Pilih fail .mp3 / audio dari telefon anda untuk disimpan ke IndexedDB peranti.</div>
+          <input type="file" id="mp3Input" accept="audio/*" style="display:none;" onchange="handleMp3Change(event)" />
+          <div class="mp3-btns">
+            <button type="button" class="btn-primary" onclick="document.getElementById('mp3Input').click()">Pilih Fail MP3</button>
+            <button type="button" class="btn-secondary" id="btnRemoveMp3" onclick="removeMp3File()" style="display:none;">Buang MP3</button>
+          </div>
+          <div class="mp3-info" id="mp3Status">Tiada fail MP3 dipilih — melodi azan terbina dalam aktif.</div>
+        </div>
+
+        <div class="action-grid">
+          <button type="button" class="btn-primary" onclick="testSound()">Uji Bunyi</button>
+          <button type="button" class="btn-secondary" onclick="requestNotifyPermission()">Izin Notifikasi</button>
+        </div>
+
+        <div class="helper-note">
+          Bunyi automatik dimainkan apabila waktu masuk ketika halaman ini terbuka. Jika pelayar ditutup atau berada di latar belakang, sistem telefon mungkin menyekat main balik audio automatik.
+        </div>
+      </section>
+
+      <!-- Kompas & Sudut Arah Kiblat -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Arah Kiblat</h2>
+          <span class="card-badge" id="qiblaZone">SGR01</span>
+        </div>
+        <div class="qibla-card-body">
+          <div class="compass-dial" aria-hidden="true">
+            <span class="compass-n">U</span>
+            <div class="compass-needle" id="qiblaNeedle"></div>
+          </div>
+          <div>
+            <div class="qibla-angle" id="qiblaBearing">292.4° Barat Laut</div>
+            <div class="qibla-sub" id="qiblaDistance">Jarak anggaran ke Kaabah: ~7,070 km</div>
+            <div class="qibla-sub">Sudut darjah dikira dari arah Utara Benar.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script>
+    // Senarai zon JAKIM beserta koordinat untuk pengiraan sudut Kiblat & jarak ke Kaabah
+    const JAKIM_ZONES = [
+      { code: "JHR01", state: "Johor", areas: "Pulau Aur dan Pulau Pemanggil", lat: 2.45, lon: 104.52 },
+      { code: "JHR02", state: "Johor", areas: "Johor Bahru, Kota Tinggi, Mersing, Kulai", lat: 1.49, lon: 103.74 },
+      { code: "JHR03", state: "Johor", areas: "Kluang, Pontian", lat: 2.03, lon: 103.32 },
+      { code: "JHR04", state: "Johor", areas: "Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak", lat: 1.85, lon: 102.93 },
+      { code: "KDH01", state: "Kedah", areas: "Kota Setar, Kubang Pasu, Pokok Sena", lat: 6.12, lon: 100.37 },
+      { code: "KDH02", state: "Kedah", areas: "Kuala Muda, Yan, Pendang", lat: 5.65, lon: 100.49 },
+      { code: "KDH03", state: "Kedah", areas: "Padang Terap, Sik", lat: 6.23, lon: 100.74 },
+      { code: "KDH04", state: "Kedah", areas: "Baling", lat: 5.68, lon: 100.91 },
+      { code: "KDH05", state: "Kedah", areas: "Kulim, Bandar Baharu", lat: 5.37, lon: 100.56 },
+      { code: "KDH06", state: "Kedah", areas: "Langkawi", lat: 6.35, lon: 99.80 },
+      { code: "KDH07", state: "Kedah", areas: "Puncak Gunung Jerai", lat: 5.79, lon: 100.43 },
+      { code: "KTN01", state: "Kelantan", areas: "Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Gua Musang", lat: 6.13, lon: 102.24 },
+      { code: "KTN03", state: "Kelantan", areas: "Jeli, Gua Musang (Mukim Galas, Bertam)", lat: 5.70, lon: 101.84 },
+      { code: "MLK01", state: "Melaka", areas: "Seluruh Negeri Melaka", lat: 2.19, lon: 102.25 },
+      { code: "NGS01", state: "Negeri Sembilan", areas: "Tampin, Jempol", lat: 2.47, lon: 102.23 },
+      { code: "NGS02", state: "Negeri Sembilan", areas: "Jelebu, Kuala Pilah, Rembau, Seremban, Port Dickson", lat: 2.73, lon: 101.94 },
+      { code: "PHG01", state: "Pahang", areas: "Pulau Tioman", lat: 2.81, lon: 104.16 },
+      { code: "PHG02", state: "Pahang", areas: "Kuantan, Pekan, Rompin, Muadzam Shah", lat: 3.81, lon: 103.33 },
+      { code: "PHG03", state: "Pahang", areas: "Jerantut, Temerloh, Maran, Bera, Chenor", lat: 3.45, lon: 102.42 },
+      { code: "PHG04", state: "Pahang", areas: "Bentong, Lipis, Raub", lat: 3.52, lon: 101.91 },
+      { code: "PHG05", state: "Pahang", areas: "Genting Sempah, Janda Baik, Bukit Tinggi", lat: 3.35, lon: 101.78 },
+      { code: "PHG06", state: "Pahang", areas: "Cameron Highlands, Genting Highlands, Bukit Fraser", lat: 4.47, lon: 101.38 },
+      { code: "PLS01", state: "Perlis", areas: "Seluruh Negeri Perlis", lat: 6.44, lon: 100.20 },
+      { code: "PNG01", state: "Pulau Pinang", areas: "Seluruh Negeri Pulau Pinang", lat: 5.41, lon: 100.33 },
+      { code: "PRK01", state: "Perak", areas: "Tapah, Slim River, Tanjung Malim", lat: 4.20, lon: 101.26 },
+      { code: "PRK02", state: "Perak", areas: "Kuala Kangsar, Sungai Siput, Ipoh, Batu Gajah, Kampar", lat: 4.60, lon: 101.08 },
+      { code: "PRK03", state: "Perak", areas: "Lenggong, Pengkalan Hulu, Grik", lat: 5.11, lon: 100.97 },
+      { code: "PRK04", state: "Perak", areas: "Temengor, Belum", lat: 5.43, lon: 101.35 },
+      { code: "PRK05", state: "Perak", areas: "Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor", lat: 4.02, lon: 101.02 },
+      { code: "PRK06", state: "Perak", areas: "Selama, Taiping, Bagan Serai, Parit Buntar", lat: 4.85, lon: 100.74 },
+      { code: "PRK07", state: "Perak", areas: "Bukit Larut", lat: 4.86, lon: 100.79 },
+      { code: "SBH01", state: "Sabah", areas: "Bahagian Sandakan (Timur)", lat: 5.84, lon: 118.12 },
+      { code: "SBH02", state: "Sabah", areas: "Beluran, Telupid, Pinangah, Terusan, Kuamut", lat: 5.89, lon: 117.55 },
+      { code: "SBH03", state: "Sabah", areas: "Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku", lat: 5.02, lon: 118.33 },
+      { code: "SBH04", state: "Sabah", areas: "Bandar Tawau, Balung, Mostyn, Kalabakan, Wallace Bay", lat: 4.24, lon: 117.89 },
+      { code: "SBH05", state: "Sabah", areas: "Kudat, Kota Marudu, Pitas, Pulau Banggi", lat: 6.88, lon: 116.85 },
+      { code: "SBH06", state: "Sabah", areas: "Gunung Kinabalu", lat: 6.07, lon: 116.56 },
+      { code: "SBH07", state: "Sabah", areas: "Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan", lat: 5.98, lon: 116.07 },
+      { code: "SBH08", state: "Sabah", areas: "Pensiangan, Keningau, Tambunan, Nabawan", lat: 5.34, lon: 116.16 },
+      { code: "SBH09", state: "Sabah", areas: "Sipitang, Membakut, Beaufort, Kuala Penyu, Weston, Tenom, Long Pa Sia", lat: 5.35, lon: 115.75 },
+      { code: "SGR01", state: "Selangor", areas: "Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam", lat: 3.07, lon: 101.52 },
+      { code: "SGR02", state: "Selangor", areas: "Kuala Selangor, Sabak Bernam", lat: 3.35, lon: 101.25 },
+      { code: "SGR03", state: "Selangor", areas: "Klang, Kuala Langat", lat: 3.03, lon: 101.45 },
+      { code: "SWK01", state: "Sarawak", areas: "Limbang, Lawas, Sundar, Trusan", lat: 4.75, lon: 115.01 },
+      { code: "SWK02", state: "Sarawak", areas: "Miri, Niah, Bekenu, Sibuti, Marudi", lat: 4.40, lon: 113.99 },
+      { code: "SWK03", state: "Sarawak", areas: "Pakan, Julau, Bintulu, Tatau, Sebauh", lat: 3.17, lon: 113.03 },
+      { code: "SWK04", state: "Sarawak", areas: "Sibu, Kanowit, Kapit, Song, Belaga", lat: 2.29, lon: 111.83 },
+      { code: "SWK05", state: "Sarawak", areas: "Asajaya, Sadong Jaya, Samarahan, Simunjan, Sebuyau, Meludam", lat: 1.47, lon: 110.53 },
+      { code: "SWK06", state: "Sarawak", areas: "Lundu, Sematan, Kuching, Bau, Buso, Serian, Tebedu, Sri Aman, Engkilili, Betong, Debak, Spaoh, Pusa, Kabong, Roban, Saratok, Tanjung Manis, Belawai, Matu, Daro, Sarikei, Bintangor, Rajang", lat: 1.55, lon: 110.34 },
+      { code: "SWK07", state: "Sarawak", areas: "Serian, Simunjan, Samarahan, Sebuyau, Meludam", lat: 1.17, lon: 110.57 },
+      { code: "TRG01", state: "Terengganu", areas: "Kuala Terengganu, Marang, Kuala Nerus", lat: 5.33, lon: 103.14 },
+      { code: "TRG02", state: "Terengganu", areas: "Besut, Setiu", lat: 5.73, lon: 102.69 },
+      { code: "TRG03", state: "Terengganu", areas: "Hulu Terengganu", lat: 5.07, lon: 102.90 },
+      { code: "TRG04", state: "Terengganu", areas: "Dungun, Kemaman", lat: 4.76, lon: 103.42 },
+      { code: "WLY01", state: "Wilayah Persekutuan", areas: "Kuala Lumpur, Putrajaya", lat: 3.14, lon: 101.69 },
+      { code: "WLY02", state: "Wilayah Persekutuan", areas: "Labuan", lat: 5.28, lon: 115.24 }
+    ];
+
+    const FALLBACK_TIMINGS = {
+      imsak: "05:36",
+      subuh: "05:46",
+      syuruk: "07:03",
+      zohor: "13:11",
+      asar: "16:33",
+      maghrib: "19:12",
+      isyak: "20:27",
+      hijri: "1448-07-01"
+    };
+
+    const PRAYERS_LIST = [
+      { key: "imsak", label: "Imsak", note: "Waktu Sahur & Berhati-hati", fardu: false },
+      { key: "subuh", label: "Subuh", note: "Solat Fardu", fardu: true },
+      { key: "syuruk", label: "Syuruk", note: "Terbit Matahari", fardu: false },
+      { key: "zohor", label: "Zohor", note: "Solat Fardu", fardu: true },
+      { key: "asar", label: "Asar", note: "Solat Fardu", fardu: true },
+      { key: "maghrib", label: "Maghrib", note: "Solat Fardu", fardu: true },
+      { key: "isyak", label: "Isyak", note: "Solat Fardu", fardu: true }
+    ];
+
+    const LS_KEYS = {
+      zone: "ws_zone_pref",
+      format: "ws_format_pref",
+      sound: "ws_sound_pref",
+      checklist: "ws_fardu_record"
+    };
+
+    function todayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadFarduRecord() {
+      try {
+        const raw = localStorage.getItem(LS_KEYS.checklist);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed.date === todayISO() ? (parsed.items || {}) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveFarduRecord(items) {
+      localStorage.setItem(LS_KEYS.checklist, JSON.stringify({
+        date: todayISO(),
+        items
+      }));
+    }
+
+    const state = {
+      zone: localStorage.getItem(LS_KEYS.zone) || "SGR01",
+      timeFormat: localStorage.getItem(LS_KEYS.format) || "24",
+      soundMode: localStorage.getItem(LS_KEYS.sound) || "azan_penuh",
+      timings: { ...FALLBACK_TIMINGS },
+      hijri: FALLBACK_TIMINGS.hijri,
+      fardu: loadFarduRecord(),
+      mp3Name: null,
+      mp3Blob: null,
+      audioPlayer: null,
+      triggeredToday: new Set()
+    };
+
+    function showToast(message) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Pengurusan IndexedDB untuk menyimpan fail MP3 peribadi pengguna
+    function openAudioDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("WaktuSolatAudioDB", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("mp3Store")) {
+            db.createObjectStore("mp3Store", { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMp3ToDb(file) {
+      const db = await openAudioDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("mp3Store", "readwrite");
+        tx.objectStore("mp3Store").put({ id: "azan_mp3", name: file.name, blob: file });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadMp3FromDb() {
+      try {
+        const db = await openAudioDb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction("mp3Store", "readonly");
+          const req = tx.objectStore("mp3Store").get("azan_mp3");
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function deleteMp3FromDb() {
+      try {
+        const db = await openAudioDb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction("mp3Store", "readwrite");
+          tx.objectStore("mp3Store").delete("azan_mp3");
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch {}
+    }
+
+    function updateMp3Ui() {
+      const info = document.getElementById("mp3Status");
+      const btnRemove = document.getElementById("btnRemoveMp3");
+      if (state.mp3Name && state.mp3Blob) {
+        info.textContent = `Fail MP3 aktif: ${state.mp3Name}`;
+        btnRemove.style.display = "inline-block";
+      } else {
+        info.textContent = "Tiada fail MP3 dipilih — melodi azan terbina dalam aktif.";
+        btnRemove.style.display = "none";
+      }
+    }
+
+    async function handleMp3Change(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        await saveMp3ToDb(file);
+        state.mp3Name = file.name;
+        state.mp3Blob = file;
+        updateMp3Ui();
+        setSoundMode("azan_penuh");
+        showToast(`MP3 "${file.name}" disimpan untuk Azan Penuh.`);
+      } catch {
+        showToast("Gagal menyimpan fail MP3 pada peranti.");
+      }
+      event.target.value = "";
+    }
+
+    async function removeMp3File() {
+      await deleteMp3FromDb();
+      state.mp3Name = null;
+      state.mp3Blob = null;
+      updateMp3Ui();
+      showToast("Fail MP3 telah dibuang.");
+    }
+
+    function setSoundMode(mode) {
+      state.soundMode = mode;
+      localStorage.setItem(LS_KEYS.sound, mode);
+      document.querySelectorAll(".sound-choice").forEach((el) => el.classList.remove("selected"));
+      const active = document.getElementById(`choice-${mode}`);
+      if (active) active.classList.add("selected");
+      const radio = document.querySelector(`input[name="soundMode"][value="${mode}"]`);
+      if (radio) radio.checked = true;
+
+      const labels = {
+        azan_penuh: "Azan Penuh",
+        notifikasi_biasa: "Notifikasi Biasa",
+        senyap: "Senyap"
+      };
+      document.getElementById("soundBadge").textContent = labels[mode] || "Azan Penuh";
+    }
+
+    function stopAudioPlayer() {
+      if (state.audioPlayer) {
+        try {
+          state.audioPlayer.pause();
+          state.audioPlayer.currentTime = 0;
+        } catch {}
+        state.audioPlayer = null;
+      }
+    }
+
+    // Sintesis Web Audio API: dua nada jelas seperti bunyi notifikasi mesej masuk untuk 'notifikasi_biasa'
+    function playBuiltInAudio(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === "suspended") {
+          ctx.resume();
+        }
+
+        if (type === "notifikasi_biasa") {
+          const messageChime = [
+            { freq: 880.0, start: 0.0, dur: 0.14 },
+            { freq: 1174.66, start: 0.16, dur: 0.24 }
+          ];
+          messageChime.forEach((n) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.start);
+
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + n.start);
+            gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + n.start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + n.start + n.dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + n.start);
+            osc.stop(ctx.currentTime + n.start + n.dur + 0.02);
+          });
+          return;
+        }
+
+        const azanNotes = [392.0, 440.0, 523.25, 587.33, 523.25, 440.0, 392.0];
+        const step = 0.36;
+        azanNotes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * step);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * step);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + idx * step + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (idx + 1) * step - 0.03);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * step);
+          osc.stop(ctx.currentTime + (idx + 1) * step);
+        });
+      } catch {}
+    }
+
+    function playNotificationSound(prayerLabel) {
+      stopAudioPlayer();
+      if (state.soundMode === "senyap") {
+        if (prayerLabel) showToast(`Masuk waktu ${prayerLabel} (Senyap)`);
+        return;
+      }
+
+      if (state.soundMode === "azan_penuh" && state.mp3Blob) {
+        const url = URL.createObjectURL(state.mp3Blob);
+        const audio = new Audio(url);
+        state.audioPlayer = audio;
+        audio.onended = () => URL.revokeObjectURL(url);
+        audio.play().then(() => {
+          showToast(prayerLabel ? `Masuk waktu ${prayerLabel} — Azan Penuh` : `Memainkan: ${state.mp3Name}`);
+        }).catch(() => {
+          URL.revokeObjectURL(url);
+          playBuiltInAudio("azan_penuh");
+          showToast("Ketik skrin untuk membenarkan main balik audio.");
+        });
+        return;
+      }
+
+      playBuiltInAudio(state.soundMode);
+      if (prayerLabel) showToast(`Masuk waktu ${prayerLabel}`);
+    }
+
+    function testSound() {
+      if (state.soundMode === "senyap") {
+        showToast("Mod Senyap aktif. Pilih Azan Penuh atau Bunyi Notifikasi Biasa.");
+        return;
+      }
+      playNotificationSound(null);
+      if (state.soundMode === "azan_penuh" && !state.mp3Blob) {
+        showToast("Menguji melodi Azan Penuh terbina dalam.");
+      } else if (state.soundMode === "notifikasi_biasa") {
+        showToast("Menguji Bunyi Notifikasi Biasa (nada mesej masuk).");
+      }
+    }
+
+    async function requestNotifyPermission() {
+      if (!("Notification" in window)) {
+        showToast("Pelayar ini tidak menyokong notifikasi.");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        new Notification("Waktu Solat & Arah Kiblat", { body: "Izin notifikasi telah aktif." });
+        showToast("Izin notifikasi sudah aktif.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        new Notification("Waktu Solat & Arah Kiblat", { body: "Notifikasi berjaya diaktifkan." });
+        showToast("Izin notifikasi diberikan.");
+      } else {
+        showToast("Izin notifikasi tidak diberikan.");
+      }
+    }
+
+    function formatHhMm(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return "--:--";
+      const [hRaw, mRaw] = hhmm.split(":");
+      const h = parseInt(hRaw, 10);
+      const m = String(parseInt(mRaw, 10)).padStart(2, "0");
+      if (state.timeFormat === "24") {
+        return `${String(h).padStart(2, "0")}:${m}`;
+      }
+      const period = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${m} ${period}`;
+    }
+
+    function formatLiveClock(now) {
+      const h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, "0");
+      const s = String(now.getSeconds()).padStart(2, "0");
+      if (state.timeFormat === "24") {
+        return `${String(h).padStart(2, "0")}:${m}:${s}`;
+      }
+      const period = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${m}:${s} ${period}`;
+    }
+
+    function setTimeFormat(fmt) {
+      state.timeFormat = fmt;
+      localStorage.setItem(LS_KEYS.format, fmt);
+      document.getElementById("btn24h").classList.toggle("active", fmt === "24");
+      document.getElementById("btn12h").classList.toggle("active", fmt === "12");
+      updateClockAndCountdown();
+      renderPrayerRows();
+    }
+
+    function computeQiblaBearing(lat, lon) {
+      const kaabaLat = 21.4225 * Math.PI / 180;
+      const kaabaLon = 39.8262 * Math.PI / 180;
+      const pLat = lat * Math.PI / 180;
+      const pLon = lon * Math.PI / 180;
+      const dLon = kaabaLon - pLon;
+
+      const y = Math.sin(dLon) * Math.cos(kaabaLat);
+      const x = Math.cos(pLat) * Math.sin(kaabaLat) - Math.sin(pLat) * Math.cos(kaabaLat) * Math.cos(dLon);
+      const bearing = Number((((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360).toFixed(1));
+
+      const R = 6371;
+      const dLat = kaabaLat - pLat;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(pLat) * Math.cos(kaabaLat) * Math.sin(dLon / 2) ** 2;
+      const dist = Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+
+      return { bearing, dist };
+    }
+
+    function renderZoneInfo() {
+      const zone = JAKIM_ZONES.find((z) => z.code === state.zone) || JAKIM_ZONES.find((z) => z.code === "SGR01");
+      document.getElementById("zoneBadge").textContent = zone.code;
+      document.getElementById("zoneCodeChip").textContent = zone.code;
+      document.getElementById("zoneAreasText").textContent = `${zone.state.toUpperCase()} — ${zone.areas}`;
+      document.getElementById("qiblaZone").textContent = zone.code;
+
+      const { bearing, dist } = computeQiblaBearing(zone.lat, zone.lon);
+      document.getElementById("qiblaBearing").textContent = `${bearing}° Barat Laut`;
+      document.getElementById("qiblaDistance").textContent = `Jarak anggaran ke Kaabah: ~${dist.toLocaleString()} km`;
+      document.getElementById("qiblaNeedle").style.transform = `rotate(${bearing}deg)`;
+    }
+
+    function populateZones() {
+      const select = document.getElementById("zoneSelect");
+      select.innerHTML = "";
+      JAKIM_ZONES.forEach((z) => {
+        const opt = document.createElement("option");
+        opt.value = z.code;
+        opt.textContent = `${z.code} — ${z.state} (${z.areas})`;
+        if (z.code === state.zone) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener("change", (e) => {
+        state.zone = e.target.value;
+        localStorage.setItem(LS_KEYS.zone, state.zone);
+        state.triggeredToday.clear();
+        renderZoneInfo();
+        refreshPrayerTimes(false);
+      });
+    }
+
+    function parseTodayHhMm(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return null;
+      const [h, m] = hhmm.split(":").map((n) => parseInt(n, 10));
+      const d = new Date();
+      d.setHours(h, m, 0, 0);
+      return d;
+    }
+
+    function getNextPrayer(now) {
+      for (const p of PRAYERS_LIST) {
+        const dt = parseTodayHhMm(state.timings[p.key]);
+        if (dt && dt > now) {
+          return { key: p.key, label: p.label, raw: state.timings[p.key], target: dt };
+        }
+      }
+      const nextSubuh = parseTodayHhMm(state.timings.subuh) || new Date(now.getTime() + 3600000);
+      nextSubuh.setDate(nextSubuh.getDate() + 1);
+      return { key: "subuh", label: "Subuh (Esok)", raw: state.timings.subuh, target: nextSubuh };
+    }
+
+    function renderPrayerRows() {
+      const container = document.getElementById("prayerRows");
+      const now = new Date();
+      const nextP = getNextPrayer(now);
+      container.innerHTML = "";
+
+      let doneFardu = 0;
+
+      PRAYERS_LIST.forEach((p) => {
+        const isDone = Boolean(state.fardu[p.key]);
+        if (p.fardu && isDone) doneFardu++;
+
+        const row = document.createElement("div");
+        row.className = "prayer-row" + (p.key === nextP.key ? " is-next" : "");
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <span class="prayer-label">${p.label}</span>
+          <span class="prayer-note">${p.key === nextP.key ? "Waktu Seterusnya" : p.note}</span>
+        `;
+
+        const right = document.createElement("div");
+        right.className = "prayer-actions";
+
+        const clockSpan = document.createElement("span");
+        clockSpan.className = "prayer-clock";
+        clockSpan.textContent = formatHhMm(state.timings[p.key]);
+        right.appendChild(clockSpan);
+
+        if (p.fardu) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fardu-btn" + (isDone ? " done" : "");
+          btn.textContent = isDone ? "✓ Selesai" : "Tanda";
+          btn.onclick = () => {
+            state.fardu[p.key] = !state.fardu[p.key];
+            saveFarduRecord(state.fardu);
+            renderPrayerRows();
+          };
+          right.appendChild(btn);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        container.appendChild(row);
+      });
+
+      document.getElementById("farduCount").textContent = `${doneFardu} / 5 Solat`;
+      document.getElementById("farduProgress").style.width = `${(doneFardu / 5) * 100}%`;
+    }
+
+    function checkPrayerArrival(now) {
+      if (now.getSeconds() > 2) return;
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const alertKeys = ["subuh", "zohor", "asar", "maghrib", "isyak"];
+
+      for (const p of PRAYERS_LIST) {
+        if (!alertKeys.includes(p.key)) continue;
+        const id = `${todayISO()}_${p.key}`;
+        if (state.timings[p.key] === hhmm && !state.triggeredToday.has(id)) {
+          state.triggeredToday.add(id);
+          playNotificationSound(p.label);
+          if ("Notification" in window && Notification.permission === "granted") {
+            try {
+              new Notification(`Masuk Waktu ${p.label}`, {
+                body: `Zon ${state.zone} • ${formatHhMm(state.timings[p.key])}`
+              });
+            } catch {}
+          }
+        }
+      }
+    }
+
+    function updateClockAndCountdown() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("ms-MY", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      document.getElementById("dateReadout").textContent = `${dateStr} • ${state.hijri}H`;
+      document.getElementById("liveClock").textContent = formatLiveClock(now);
+
+      const nextP = getNextPrayer(now);
+      document.getElementById("nextPrayerName").textContent = nextP.label;
+      document.getElementById("nextPrayerTime").textContent = formatHhMm(nextP.raw);
+
+      const diffSec = Math.max(0, Math.floor((nextP.target.getTime() - now.getTime()) / 1000));
+      const h = Math.floor(diffSec / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      const s = diffSec % 60;
+
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMinutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSeconds").textContent = String(s).padStart(2, "0");
+
+      checkPrayerArrival(now);
+    }
+
+    function normalizeHhMm(val) {
+      if (!val) return null;
+      const parts = String(val).trim().split(":");
+      if (parts.length < 2) return null;
+      return `${String(parseInt(parts[0], 10)).padStart(2, "0")}:${String(parseInt(parts[1], 10)).padStart(2, "0")}`;
+    }
+
+    async function refreshPrayerTimes(showMsg = false) {
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = "Menyelaraskan jadual waktu solat...";
+
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const url = `https://api.waktusolat.app/v2/solat/${encodeURIComponent(state.zone)}?year=${year}&month=${month}`;
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+
+        if (!res.ok) throw new Error("Network response error");
+        const payload = await res.json();
+        const entry = Array.isArray(payload.prayers)
+          ? payload.prayers.find((p) => Number(p.day) === day) || payload.prayers[0]
+          : null;
+        if (!entry) throw new Error("Prayer entry missing");
+
+        const unixToHhMm = (sec) => {
+          const d = new Date(Number(sec) * 1000);
+          return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+        };
+
+        const imsak = entry.imsak ? (typeof entry.imsak === "number" ? unixToHhMm(entry.imsak) : normalizeHhMm(entry.imsak)) : FALLBACK_TIMINGS.imsak;
+        const subuh = entry.subuh ? (typeof entry.subuh === "number" ? unixToHhMm(entry.subuh) : normalizeHhMm(entry.subuh)) : FALLBACK_TIMINGS.subuh;
+        const syuruk = entry.syuruk ? (typeof entry.syuruk === "number" ? unixToHhMm(entry.syuruk) : normalizeHhMm(entry.syuruk)) : FALLBACK_TIMINGS.syuruk;
+        const zohor = entry.dhuhr ? (typeof entry.dhuhr === "number" ? unixToHhMm(entry.dhuhr) : normalizeHhMm(entry.dhuhr)) : FALLBACK_TIMINGS.zohor;
+        const asar = entry.asr ? (typeof entry.asr === "number" ? unixToHhMm(entry.asr) : normalizeHhMm(entry.asr)) : FALLBACK_TIMINGS.asar;
+        const maghrib = entry.maghrib ? (typeof entry.maghrib === "number" ? unixToHhMm(entry.maghrib) : normalizeHhMm(entry.maghrib)) : FALLBACK_TIMINGS.maghrib;
+        const isyak = entry.isha ? (typeof entry.isha === "number" ? unixToHhMm(entry.isha) : normalizeHhMm(entry.isha)) : FALLBACK_TIMINGS.isyak;
+
+        state.timings = { imsak, subuh, syuruk, zohor, asar, maghrib, isyak };
+        if (entry.hijri) state.hijri = entry.hijri;
+
+        statusEl.textContent = `Jadual terkini (${state.zone})`;
+        renderPrayerRows();
+        updateClockAndCountdown();
+        if (showMsg) showToast(`Jadual ${state.zone} dikemaskini.`);
+      } catch {
+        state.timings = { ...FALLBACK_TIMINGS };
+        state.hijri = FALLBACK_TIMINGS.hijri;
+        statusEl.textContent = `Jadual rujukan luar talian (${state.zone})`;
+        renderPrayerRows();
+        updateClockAndCountdown();
+        if (showMsg) showToast("Menggunakan jadual rujukan luar talian.");
+      }
+    }
+
+    async function initApp() {
+      populateZones();
+      renderZoneInfo();
+      setTimeFormat(state.timeFormat);
+      setSoundMode(state.soundMode);
+
+      const savedMp3 = await loadMp3FromDb();
+      if (savedMp3 && savedMp3.blob) {
+        state.mp3Name = savedMp3.name;
+        state.mp3Blob = savedMp3.blob;
+      }
+      updateMp3Ui();
+
+      renderPrayerRows();
+      updateClockAndCountdown();
+      refreshPrayerTimes(false);
+
+      setInterval(updateClockAndCountdown, 1000);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
