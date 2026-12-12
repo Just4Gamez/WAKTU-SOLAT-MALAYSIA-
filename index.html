@@ -890,6 +890,125 @@
     }
     .seg-btn.on { background: var(--bronze-deep); border-color: var(--bronze-deep); color: #FFFFFF; }
 
+    /* ===== Halaman Tetapan: senarai seperti menu tetapan telefon ===== */
+    .settings-card { padding: 4px 0; overflow: hidden; }
+    .set-group > summary { list-style: none; cursor: pointer; }
+    .set-group > summary::-webkit-details-marker { display: none; }
+    .set-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 72px;
+      padding: 12px 16px;
+      border: none;
+      border-bottom: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--ink-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: rgba(123, 90, 60, 0.12);
+    }
+    .settings-card > :last-child,
+    .settings-card > .set-group:last-child > summary > .set-row { border-bottom: none; }
+    .set-row:active { background: rgba(123, 90, 60, 0.06); }
+    .set-ico {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(184, 139, 86, 0.14);
+      color: var(--bronze-mid);
+    }
+    .set-ico svg { width: 24px; height: 24px; }
+    .set-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .set-title { font-size: 15.5px; font-weight: 800; color: var(--ink-main); line-height: 1.3; }
+    .set-sub { font-size: 12.5px; line-height: 1.45; color: var(--ink-muted); }
+    .set-sub b { color: var(--bronze-deep); }
+    .set-sub.alarm-status { margin-top: 0; font-size: 12.5px; color: var(--ink-muted); }
+    .alarm-group:not(.off) .alarm-status { color: var(--done-ink); }
+    .set-chev { flex-shrink: 0; width: 20px; height: 20px; color: var(--bronze-gold); transition: transform 0.18s ease; }
+    .set-group[open] > summary .set-chev { transform: rotate(90deg); }
+    .set-group[open] > summary > .set-row { border-bottom-color: transparent; }
+    .set-panel {
+      padding: 0 16px 14px 70px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .settings-card > .set-group:last-child > .set-panel { border-bottom: none; }
+    @media (max-width: 380px) { .set-panel { padding-left: 16px; } }
+
+    .switch { position: relative; flex-shrink: 0; width: 52px; height: 30px; }
+    .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(123, 90, 60, 0.22);
+      transition: background 0.18s ease;
+    }
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s ease;
+    }
+    .switch input:checked + .switch-track { background: var(--bronze-gold); }
+    .switch input:checked + .switch-track::after { transform: translateX(22px); }
+    .switch input:focus-visible + .switch-track { outline: 2px solid var(--bronze-deep); outline-offset: 2px; }
+
+    /* ===== Ikon bunyi di sebelah setiap waktu dalam Jadual ===== */
+    .bunyi-btn {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--bronze-mid);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bunyi-btn svg { width: 24px; height: 24px; }
+    .bunyi-btn.azan_penuh { background: var(--bronze-deep); border-color: var(--bronze-deep); color: #F3DDB8; }
+    .bunyi-btn.notifikasi_biasa { background: #FBF1E4; border-color: var(--bronze-gold); color: var(--bronze-deep); }
+    .bunyi-btn.senyap { background: #F1EEEA; border-color: rgba(104, 85, 67, 0.3); color: #9A8B7C; }
+    .bunyi-btn:active { transform: scale(0.94); }
+    .bunyi-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .bunyi-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .bunyi-legend .bunyi-btn { width: 26px; height: 26px; border-width: 1px; cursor: default; }
+    .bunyi-legend .bunyi-btn svg { width: 15px; height: 15px; }
+    .bunyi-legend .legend-tip { flex-basis: 100%; }
+    .prayer-row .prayer-actions { gap: 8px; flex-shrink: 0; }
+    .prayer-row > div:first-child { min-width: 0; }
+    .prayer-row .prayer-label { white-space: nowrap; }
+    /* Skrin kecil (360 px): muatkan masa, ikon bunyi dan butang Tanda dalam satu baris */
+    @media (max-width: 400px) {
+      .prayer-row { padding: 10px; gap: 8px; }
+      .prayer-row .prayer-clock { font-size: 14px; }
+      .prayer-row .bunyi-btn { width: 40px; height: 40px; }
+      .prayer-row .bunyi-btn svg { width: 22px; height: 22px; }
+      .prayer-row .fardu-btn { padding: 0 8px; font-size: 11.5px; }
+    }
+
     /* ===== Rekod solat ===== */
     .rekod-row {
       display: flex;
@@ -1103,7 +1222,7 @@
       </section>
 
       <!-- Pemilih Zon JAKIM -->
-      <section class="card" data-page="utama">
+      <section class="card" data-page="utama" id="zoneCard">
         <div class="card-header">
           <h2 class="card-title">Zon Waktu Solat (JAKIM)</h2>
           <span class="card-badge" id="zoneBadge">SGR01</span>
@@ -1129,6 +1248,7 @@
           <div class="progress-fill" id="farduProgress"></div>
         </div>
         <div class="prayer-rows" id="prayerRows"></div>
+        <div class="bunyi-legend" id="bunyiLegend"></div>
       </section>
 
       <!-- Ringkasan rekod solat hari ini -->
@@ -1143,50 +1263,136 @@
         </div>
       </section>
 
-      <!-- Tetapan Bunyi Notifikasi & Muat Naik MP3 -->
-      <section class="card" data-page="tetapan">
-        <div class="card-header">
-          <h2 class="card-title">Bunyi Notifikasi Masuk Waktu</h2>
-          <span class="card-badge" id="soundBadge">Azan Penuh</span>
-        </div>
+      <!-- Tetapan: senarai seperti menu tetapan telefon -->
+      <section class="card settings-card" data-page="tetapan">
+        <button type="button" class="set-row" onclick="showPage('utama', 'zoneCard')">
+          <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+          <span class="set-text">
+            <span class="set-title">Zon Waktu Solat</span>
+            <span class="set-sub" id="setZoneSub">SGR01</span>
+          </span>
+          <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
 
-        <div class="sound-desc" style="margin-bottom:10px;">Pilih bunyi untuk setiap waktu. Azan penuh dan bunyi biasa sudah tersimpan dalam apps.</div>
-        <div class="waktu-sound-list" id="waktuSoundList"></div>
+        <label class="set-row" for="fmt12Toggle">
+          <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <span class="set-text">
+            <span class="set-title">Format Masa 12 Jam</span>
+            <span class="set-sub">Hidupkan untuk papar masa dengan AM dan PM</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="fmt12Toggle" onchange="setTimeFormat(this.checked ? '12' : '24')" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
 
-        <!-- Alarm azan (apps Android sahaja): berbunyi walaupun skrin dikunci -->
-        <div class="alarm-box off" id="alarmBox" hidden>
-          <div class="sound-name">Alarm Azan (skrin dikunci)</div>
-          <div class="alarm-status" id="alarmStatus">Alarm belum diaktifkan.</div>
-          <div class="mp3-btns">
-            <button type="button" class="btn-primary" id="btnEnableAlarm" onclick="enableAlarms()">Aktifkan Alarm Azan</button>
-            <button type="button" class="btn-secondary" id="btnExactAlarm" onclick="openExactAlarmSetting()" hidden>Benarkan Alarm Tepat</button>
-            <button type="button" class="btn-secondary" id="btnTestAlarm" onclick="testAlarmSoon()" hidden>Uji Alarm (10 saat)</button>
+        <details class="set-group" id="setBunyi">
+          <summary><span class="set-row">
+            <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></svg></span>
+            <span class="set-text">
+              <span class="set-title">Bunyi Azan Setiap Waktu</span>
+              <span class="set-sub">Pilih azan, bunyi biasa atau senyap. Sekarang: <b id="soundBadge">Azan Penuh</b></span>
+            </span>
+            <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </span></summary>
+          <div class="set-panel">
+            <div class="sound-desc" style="margin-bottom:10px;">Boleh juga tekan ikon di sebelah setiap waktu dalam halaman Jadual.</div>
+            <div class="waktu-sound-list" id="waktuSoundList"></div>
+            <div class="helper-note" id="soundHelperNote">
+              Azan dimainkan apabila waktu masuk ketika apps ini terbuka di skrin. Jika apps ditutup atau telefon dikunci, telefon mungkin tidak membenarkan bunyi dimainkan.
+            </div>
           </div>
-        </div>
-
-        <details class="custom-sound mp3-box" id="customSoundBox">
-          <summary>Tukar bunyi azan sendiri (pilihan)</summary>
-          <div class="sound-desc">Jika mahu, pilih fail azan lain dari telefon. Jika tidak, azan terbina dalam apps digunakan.</div>
-          <input type="file" id="mp3Input" accept="audio/*" style="display:none;" onchange="handleMp3Change(event)" />
-          <div class="mp3-btns">
-            <button type="button" class="btn-secondary" onclick="document.getElementById('mp3Input').click()">Pilih Fail Azan</button>
-            <button type="button" class="btn-secondary" id="btnRemoveMp3" onclick="removeMp3File()" style="display:none;">Guna Azan Terbina</button>
-          </div>
-          <div class="mp3-info" id="mp3Status">Azan terbina dalam apps sedang digunakan.</div>
         </details>
 
-        <div class="action-grid">
-          <button type="button" class="btn-primary" onclick="testSound('azan_penuh')">Uji Azan</button>
-          <button type="button" class="btn-secondary" onclick="testSound('notifikasi_biasa')">Uji Bunyi Biasa</button>
-        </div>
-        <div class="action-grid card-actions">
-          <button type="button" class="btn-secondary" onclick="stopTestSound()">Hentikan Bunyi</button>
-          <button type="button" class="btn-secondary" id="btnNotifyPerm" onclick="requestNotifyPermission()">Izin Notifikasi</button>
-        </div>
+        <!-- Alarm azan (apps Android sahaja): berbunyi walaupun skrin dikunci -->
+        <details class="set-group alarm-group off" id="alarmBox" hidden>
+          <summary><span class="set-row">
+            <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5"/><path d="M4 6.5 6.8 4M20 6.5 17.2 4"/></svg></span>
+            <span class="set-text">
+              <span class="set-title">Alarm Azan (skrin dikunci)</span>
+              <span class="set-sub alarm-status" id="alarmStatus">Alarm belum diaktifkan.</span>
+            </span>
+            <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </span></summary>
+          <div class="set-panel">
+            <div class="mp3-btns">
+              <button type="button" class="btn-primary" id="btnEnableAlarm" onclick="enableAlarms()">Aktifkan Alarm Azan</button>
+              <button type="button" class="btn-secondary" id="btnExactAlarm" onclick="openExactAlarmSetting()" hidden>Benarkan Alarm Tepat</button>
+              <button type="button" class="btn-secondary" id="btnTestAlarm" onclick="testAlarmSoon()" hidden>Uji Alarm (10 saat)</button>
+            </div>
+          </div>
+        </details>
 
-        <div class="helper-note" id="soundHelperNote">
-          Azan dimainkan apabila waktu masuk ketika apps ini terbuka di skrin. Jika apps ditutup atau telefon dikunci, telefon mungkin tidak membenarkan bunyi dimainkan.
-        </div>
+        <details class="set-group" id="setUji">
+          <summary><span class="set-row">
+            <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h3.5l4.5-4v13l-4.5-4H4.5z"/><path d="M16 9a4 4 0 0 1 0 6M18.6 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>
+            <span class="set-text">
+              <span class="set-title">Uji Bunyi</span>
+              <span class="set-sub">Dengar azan atau bunyi biasa sekarang</span>
+            </span>
+            <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </span></summary>
+          <div class="set-panel">
+            <div class="action-grid">
+              <button type="button" class="btn-primary" onclick="testSound('azan_penuh')">Uji Azan</button>
+              <button type="button" class="btn-secondary" onclick="testSound('notifikasi_biasa')">Uji Bunyi Biasa</button>
+            </div>
+            <div class="action-grid card-actions">
+              <button type="button" class="btn-secondary" onclick="stopTestSound()">Hentikan Bunyi</button>
+              <button type="button" class="btn-secondary" id="btnNotifyPerm" onclick="requestNotifyPermission()">Izin Notifikasi</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="set-group" id="customSoundBox">
+          <summary><span class="set-row">
+            <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+            <span class="set-text">
+              <span class="set-title">Tukar Bunyi Azan Sendiri</span>
+              <span class="set-sub">Pilihan: guna fail azan lain dari telefon</span>
+            </span>
+            <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </span></summary>
+          <div class="set-panel">
+            <div class="sound-desc">Jika mahu, pilih fail azan lain dari telefon. Jika tidak, azan terbina dalam apps digunakan.</div>
+            <input type="file" id="mp3Input" accept="audio/*" style="display:none;" onchange="handleMp3Change(event)" />
+            <div class="mp3-btns">
+              <button type="button" class="btn-secondary" onclick="document.getElementById('mp3Input').click()">Pilih Fail Azan</button>
+              <button type="button" class="btn-secondary" id="btnRemoveMp3" onclick="removeMp3File()" style="display:none;">Guna Azan Terbina</button>
+            </div>
+            <div class="mp3-info" id="mp3Status">Azan terbina dalam apps sedang digunakan.</div>
+          </div>
+        </details>
+
+        <button type="button" class="set-row" id="setPasang" onclick="showPage('tetapan', 'installCard')" hidden>
+          <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg></span>
+          <span class="set-text">
+            <span class="set-title">Pasang Apps di Telefon</span>
+            <span class="set-sub">Cara pasang apps Android atau tambah ke skrin utama</span>
+          </span>
+          <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+
+        <details class="set-group" id="setKompas">
+          <summary><span class="set-row">
+            <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>
+            <span class="set-text">
+              <span class="set-title">Panduan Kompas</span>
+              <span class="set-sub">Cara guna kompas arah kiblat</span>
+            </span>
+            <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </span></summary>
+          <div class="set-panel">
+            <ol class="install-steps">
+              <li>Buka halaman <b>Kiblat</b> dan letak telefon mendatar.</li>
+              <li>Pusing badan sehingga anak panah merah tepat di bawah segi tiga coklat di atas bulatan.</li>
+              <li>Bila tepat, apps tulis <b>Tepat menghadap kiblat</b> dan telefon bergetar.</li>
+              <li>Kalau arah nampak tak betul, jauhkan telefon dari besi atau magnet, kemudian gerakkan telefon seperti angka 8 beberapa kali.</li>
+            </ol>
+            <button type="button" class="btn-primary btn-link" onclick="showPage('kiblat')" style="width:100%;">Buka Kompas Kiblat</button>
+          </div>
+        </details>
+
       </section>
 
 
@@ -1613,13 +1819,50 @@
     }
 
     const SOUND_LABELS = { azan_penuh: "Azan", notifikasi_biasa: "Bunyi biasa", senyap: "Senyap" };
+    const SOUND_CYCLE = ["azan_penuh", "notifikasi_biasa", "senyap"];
+
+    // Ikon bunyi di halaman Jadual: kubah masjid berbunyi = azan, loceng = bunyi biasa, loceng berpalang = senyap
+    const BUNYI_ICONS = (() => {
+      const svg = (b) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+      const bell = '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/>';
+      return {
+        azan_penuh: svg('<path d="M2.5 20.5h12"/><path d="M3.5 20.5v-5h10v5"/><path d="M3.5 15.5a5 5 0 0 1 10 0"/><path d="M8.5 10.5V8.8"/><path d="M9.3 3.4a2.3 2.3 0 1 0 0 4.6 3 3 0 0 1 0-4.6z" fill="currentColor" stroke="none"/><path d="M7.4 20.5v-2.2a1.1 1.1 0 0 1 2.2 0v2.2"/><path d="M16.8 12a3.2 3.2 0 0 1 0 4.8"/><path d="M19.4 9.6a6.6 6.6 0 0 1 0 9.6"/>'),
+        notifikasi_biasa: svg(bell),
+        senyap: svg(bell + '<path d="M4 4l16 16"/>')
+      };
+    })();
+
+    // Tekan ikon di Jadual: Azan -> Bunyi biasa -> Senyap -> Azan
+    function cycleWaktuSound(key) {
+      const cur = state.soundPer[key] || "azan_penuh";
+      const next = SOUND_CYCLE[(SOUND_CYCLE.indexOf(cur) + 1) % SOUND_CYCLE.length];
+      setWaktuSound(key, next);
+      const label = PRAYERS_LIST.find((p) => p.key === key).label;
+      showToast(`${label}: ${next === "azan_penuh" ? "Azan penuh" : SOUND_LABELS[next]}`);
+    }
+
+    function renderBunyiLegend() {
+      const el = document.getElementById("bunyiLegend");
+      if (!el) return;
+      el.innerHTML = "";
+      SOUND_CYCLE.forEach((m) => {
+        const item = document.createElement("span");
+        item.innerHTML = `<span class="bunyi-btn ${m}">${BUNYI_ICONS[m]}</span>`;
+        item.appendChild(document.createTextNode(m === "azan_penuh" ? "Azan" : SOUND_LABELS[m]));
+        el.appendChild(item);
+      });
+      const tip = document.createElement("span");
+      tip.className = "legend-tip";
+      tip.textContent = "Tekan ikon di sebelah waktu untuk tukar bunyi waktu itu.";
+      el.appendChild(tip);
+    }
 
     // Tetapkan bunyi untuk satu waktu (key) atau semua waktu (key = "semua")
     function setWaktuSound(key, mode) {
       const keys = key === "semua" ? FARDU_KEYS : [key];
       keys.forEach((k) => { state.soundPer[k] = mode; });
       localStorage.setItem(LS_KEYS.soundPer, JSON.stringify(state.soundPer));
-      renderSoundSettings();
+      renderPrayerRows();
       if (state.initDone) rescheduleAlarms(true);
     }
 
@@ -1815,6 +2058,8 @@
       localStorage.setItem(LS_KEYS.format, fmt);
       document.getElementById("btn24h").classList.toggle("active", fmt === "24");
       document.getElementById("btn12h").classList.toggle("active", fmt === "12");
+      const t12 = document.getElementById("fmt12Toggle");
+      if (t12) t12.checked = fmt === "12";
       updateClockAndCountdown();
       renderPrayerRows();
     }
@@ -1844,6 +2089,8 @@
       document.getElementById("zoneCodeChip").textContent = zone.code;
       document.getElementById("zoneAreasText").textContent = `${zone.state.toUpperCase()} — ${zone.areas}`;
       document.getElementById("qiblaZone").textContent = zone.code;
+      const setZone = document.getElementById("setZoneSub");
+      if (setZone) setZone.textContent = `${zone.code} • ${zone.state}, ${zone.areas}`;
       document.getElementById("nextZone").textContent = `Zon ${zone.code}: ${zone.state}, ${zone.areas}`;
 
       const { bearing, dist } = computeQiblaBearing(zone.lat, zone.lon);
@@ -1921,6 +2168,18 @@
         clockSpan.className = "prayer-clock";
         clockSpan.textContent = formatHhMm(state.timings[p.key]);
         right.appendChild(clockSpan);
+
+        if (p.fardu && state.soundPer) {
+          const mode = state.soundPer[p.key] || "azan_penuh";
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.className = `bunyi-btn ${mode}`;
+          sb.innerHTML = BUNYI_ICONS[mode];
+          sb.setAttribute("aria-label", `Bunyi ${p.label}: ${SOUND_LABELS[mode]}. Tekan untuk tukar.`);
+          sb.title = `Bunyi ${p.label}: ${SOUND_LABELS[mode]}`;
+          sb.onclick = () => cycleWaktuSound(p.key);
+          right.appendChild(sb);
+        }
 
         if (p.fardu) {
           const btn = document.createElement("button");
@@ -2596,7 +2855,7 @@
       jadual: { title: "Jadual Waktu Solat", sub: "Waktu solat hari ini mengikut zon" },
       kiblat: { title: "Arah Kiblat", sub: "Ikut kompas telefon" },
       rekod: { title: "Rekod Solat", sub: "Tanda solat yang selesai, lihat yang tertinggal" },
-      tetapan: { title: "Tetapan", sub: "Bunyi azan, alarm dan pasang apps" }
+      tetapan: { title: "Tetapan", sub: "Zon, format masa, bunyi azan dan alarm" }
     };
 
     function showPage(name, scrollToId) {
@@ -2657,6 +2916,7 @@
       if (IS_NATIVE) return; // Dalam apps Android, tiada arahan pasang
       const card = document.getElementById("installCard");
       card.hidden = false;
+      document.getElementById("setPasang").hidden = false;
       if (IS_STANDALONE) {
         document.getElementById("installDone").hidden = false;
         document.getElementById("installOptions").hidden = true;
@@ -2695,6 +2955,7 @@
       state.soundPer = loadSoundPer();
       setTimeFormat(state.timeFormat);
       renderSoundSettings();
+      renderBunyiLegend();
 
       setupPlatformUi();
       setupInstallUi();
