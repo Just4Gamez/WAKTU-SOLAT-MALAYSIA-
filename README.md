@@ -14,13 +14,13 @@ jadi tak perlu muat naik fail setiap kali.
 1. Buka tab **Releases** repositori ini di telefon dan muat turun `waktu-solat.apk`
    (atau dari tab **Actions** > larian terkini > `waktu-solat-apk`).
 2. Buka fail itu. Jika telefon bertanya, benarkan **Pasang apps tidak diketahui** untuk pelayar/Fail (sekali sahaja).
-3. Buka apps **Waktu Solat**. Pilih zon di halaman **Jadual**, kemudian di halaman **Tetapan** tekan **Aktifkan Alarm Azan** dan benarkan notifikasi.
+3. Buka apps **Waktu Solat**. Pilih zon di bawah halaman **Utama**, kemudian di halaman **Tetapan** tekan **Aktifkan Alarm Azan** dan benarkan notifikasi.
 4. Tekan **Uji Alarm (10 saat)** dan kunci skrin untuk dengar bunyinya.
 5. Di halaman **Tetapan**, pilih bunyi untuk setiap waktu: **Azan**, **Bunyi biasa** atau **Senyap**.
 
 Halaman dalam apps:
-- **Utama:** waktu seterusnya dan ringkasan solat hari ini.
-- **Jadual:** waktu solat hari ini dan pilihan zon.
+- **Utama:** waktu seterusnya dan pilihan zon di bawah.
+- **Jadual:** waktu solat hari ini, dengan ringkasan solat hari ini di bawah.
 - **Rekod:** tanda solat yang sudah dibuat, lihat yang tertinggal hari ini dan 7 hari lepas, tekan ✗ untuk tukar kepada ✓ selepas qada.
 - **Kiblat:** kompas yang ikut arah telefon. Letak telefon mendatar dan pusing sehingga anak panah merah berada di bawah tanda di atas bulatan.
 - **Tetapan:** bunyi setiap waktu, alarm dan cara pasang.
@@ -47,5 +47,5 @@ cd android && ./gradlew assembleDebug
 ```
 
 Jadual waktu diambil dari `api.waktusolat.app` (data JAKIM e-Solat) dan salinan sebulan disimpan dalam telefon.
-Jika fail `sounds/azan.mp3` ditukar, naikkan nombor versi saluran dalam `ALARM_CHANNELS` (contoh `azan_penuh_v2`)
+Jika fail `sounds/azan.mp3` ditukar, naikkan nombor versi saluran dalam `ALARM_CHANNELS` (contoh `azan_penuh_v3`)
 kerana Android tidak menukar bunyi saluran yang sudah dibuat.
