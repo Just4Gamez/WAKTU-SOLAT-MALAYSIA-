@@ -1,0 +1,43 @@
+# Waktu Solat & Arah Kiblat
+
+Waktu solat JAKIM ikut zon, azan apabila masuk waktu, rekod solat fardu dan arah kiblat.
+Boleh digunakan dalam dua bentuk:
+
+1. **Apps Android (APK)** — azan berbunyi tepat pada waktunya walaupun skrin dikunci atau apps ditutup.
+2. **Apps skrin utama (pelayar)** — untuk iPhone atau telefon lain. Azan berbunyi bila apps sedang terbuka.
+
+Bunyi azan (`sounds/azan.mp3`) dan bunyi biasa (`sounds/notifikasi.mp3`) sudah tersimpan dalam apps,
+jadi tak perlu muat naik fail setiap kali.
+
+## Pasang apps Android
+
+1. Buka tab **Releases** repositori ini di telefon dan muat turun `waktu-solat.apk`
+   (atau dari tab **Actions** > larian terkini > `waktu-solat-apk`).
+2. Buka fail itu. Jika telefon bertanya, benarkan **Pasang apps tidak diketahui** untuk pelayar/Fail (sekali sahaja).
+3. Buka apps **Waktu Solat**. Pilih zon di halaman **Jadual**, kemudian di halaman **Tetapan** tekan **Aktifkan Alarm Azan** dan benarkan notifikasi.
+4. Tekan **Uji Alarm (10 saat)** dan kunci skrin untuk dengar bunyinya.
+
+Nota:
+- Buka apps sekurang-kurangnya sebulan sekali supaya jadual alarm diperbaharui (alarm dijadualkan 30 hari ke hadapan).
+- Jika telefon dalam mod senyap atau Jangan Ganggu, bunyi mengikut tetapan telefon.
+- Sesetengah telefon (Xiaomi, Oppo, Vivo, Huawei) menyekat apps di latar. Jika alarm tidak berbunyi,
+  buka Tetapan > Apps > Waktu Solat > Bateri dan pilih **Tiada sekatan**.
+
+## Pasang apps skrin utama (iPhone / pelayar)
+
+Buka halaman GitHub Pages repositori ini, kemudian:
+- **iPhone (Safari):** butang Kongsi > **Tambah ke Skrin Utama**.
+- **Android (Chrome):** menu ⋮ > **Pasang apps** / **Tambah ke skrin utama**.
+
+## Untuk pembangun
+
+```bash
+npm ci
+npm run build          # salin apps web ke www/
+npm run android:sync   # sediakan projek Android + salin bunyi ke res/raw
+cd android && ./gradlew assembleDebug
+```
+
+Jadual waktu diambil dari `api.waktusolat.app` (data JAKIM e-Solat) dan salinan sebulan disimpan dalam telefon.
+Jika fail `sounds/azan.mp3` ditukar, naikkan nombor versi saluran dalam `ALARM_CHANNELS` (contoh `azan_penuh_v2`)
+kerana Android tidak menukar bunyi saluran yang sudah dibuat.

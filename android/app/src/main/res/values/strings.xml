@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Waktu Solat</string>
+    <string name="title_activity_main">Waktu Solat</string>
+    <string name="package_name">io.github.just4gamez.waktusolat</string>
+    <string name="custom_url_scheme">io.github.just4gamez.waktusolat</string>
+</resources>
