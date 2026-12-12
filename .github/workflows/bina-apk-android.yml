@@ -1,0 +1,57 @@
+# Bina apps Android (APK) secara automatik setiap kali kod dikemas kini.
+# APK boleh dimuat turun dari tab Actions, dan selepas digabung ke main,
+# dari halaman Releases (tag "apk-terkini").
+name: Bina APK Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bina:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Pasang pakej
+        run: npm ci
+
+      - name: Sediakan apps web, bunyi azan & projek Android
+        run: npm run android:sync
+
+      - name: Bina APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Namakan APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk waktu-solat.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waktu-solat-apk
+          path: waktu-solat.apk
+
+      - name: Terbitkan APK terkini (main sahaja)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk-terkini >/dev/null 2>&1 || gh release create apk-terkini \
+            --title "Apps Waktu Solat (APK terkini)" \
+            --notes "Muat turun waktu-solat.apk di bawah dan buka di telefon Android untuk pasang."
+          gh release upload apk-terkini waktu-solat.apk --clobber

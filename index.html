@@ -6,7 +6,11 @@
   <meta name="theme-color" content="#7B5A3C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Waktu Solat &amp; Arah Kiblat</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -611,6 +615,36 @@
       color: var(--ink-muted);
     }
 
+    .alarm-box {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--done-bg);
+      border: 1px solid rgba(27, 104, 56, 0.25);
+      margin-bottom: 12px;
+    }
+
+    .alarm-box.off {
+      background: var(--card-soft);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .alarm-status {
+      margin-top: 6px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-main);
+    }
+
+    .custom-sound summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding: 4px 0;
+    }
+
+    [hidden] { display: none !important; }
+
     /* Kompas & Sudut Arah Kiblat */
     .qibla-card-body {
       display: flex;
@@ -825,7 +859,7 @@
             <input type="radio" name="soundMode" value="azan_penuh" onchange="setSoundMode('azan_penuh')" />
             <div>
               <div class="sound-name">Azan Penuh</div>
-              <div class="sound-desc">Memainkan fail MP3 azan anda jika dimuat naik, atau melodi azan terbina dalam.</div>
+              <div class="sound-desc">Bunyi azan penuh yang sudah tersimpan dalam apps. Tak perlu muat naik apa-apa.</div>
             </div>
           </label>
 
@@ -833,7 +867,7 @@
             <input type="radio" name="soundMode" value="notifikasi_biasa" onchange="setSoundMode('notifikasi_biasa')" />
             <div>
               <div class="sound-name">Bunyi Notifikasi Biasa</div>
-              <div class="sound-desc">Dua nada jelas seperti bunyi notifikasi mesej masuk.</div>
+              <div class="sound-desc">Bunyi loceng ringkas yang sudah tersimpan dalam apps.</div>
             </div>
           </label>
 
@@ -846,24 +880,35 @@
           </label>
         </div>
 
-        <div class="mp3-box">
-          <div class="sound-name">Fail MP3 Azan Penuh Anda</div>
-          <div class="sound-desc">Pilih fail .mp3 / audio dari telefon anda untuk disimpan ke IndexedDB peranti.</div>
+        <!-- Alarm azan (apps Android sahaja): berbunyi walaupun skrin dikunci -->
+        <div class="alarm-box off" id="alarmBox" hidden>
+          <div class="sound-name">Alarm Azan (skrin dikunci)</div>
+          <div class="alarm-status" id="alarmStatus">Alarm belum diaktifkan.</div>
+          <div class="mp3-btns">
+            <button type="button" class="btn-primary" id="btnEnableAlarm" onclick="enableAlarms()">Aktifkan Alarm Azan</button>
+            <button type="button" class="btn-secondary" id="btnExactAlarm" onclick="openExactAlarmSetting()" hidden>Benarkan Alarm Tepat</button>
+            <button type="button" class="btn-secondary" id="btnTestAlarm" onclick="testAlarmSoon()" hidden>Uji Alarm (10 saat)</button>
+          </div>
+        </div>
+
+        <details class="custom-sound mp3-box" id="customSoundBox">
+          <summary>Tukar bunyi azan sendiri (pilihan)</summary>
+          <div class="sound-desc">Jika mahu, pilih fail azan lain dari telefon. Jika tidak, azan terbina dalam apps digunakan.</div>
           <input type="file" id="mp3Input" accept="audio/*" style="display:none;" onchange="handleMp3Change(event)" />
           <div class="mp3-btns">
-            <button type="button" class="btn-primary" onclick="document.getElementById('mp3Input').click()">Pilih Fail MP3</button>
-            <button type="button" class="btn-secondary" id="btnRemoveMp3" onclick="removeMp3File()" style="display:none;">Buang MP3</button>
+            <button type="button" class="btn-secondary" onclick="document.getElementById('mp3Input').click()">Pilih Fail Azan</button>
+            <button type="button" class="btn-secondary" id="btnRemoveMp3" onclick="removeMp3File()" style="display:none;">Guna Azan Terbina</button>
           </div>
-          <div class="mp3-info" id="mp3Status">Tiada fail MP3 dipilih — melodi azan terbina dalam aktif.</div>
-        </div>
+          <div class="mp3-info" id="mp3Status">Azan terbina dalam apps sedang digunakan.</div>
+        </details>
 
         <div class="action-grid">
           <button type="button" class="btn-primary" onclick="testSound()">Uji Bunyi</button>
-          <button type="button" class="btn-secondary" onclick="requestNotifyPermission()">Izin Notifikasi</button>
+          <button type="button" class="btn-secondary" id="btnNotifyPerm" onclick="requestNotifyPermission()">Izin Notifikasi</button>
         </div>
 
-        <div class="helper-note">
-          Bunyi automatik dimainkan apabila waktu masuk ketika halaman ini terbuka. Jika pelayar ditutup atau berada di latar belakang, sistem telefon mungkin menyekat main balik audio automatik.
+        <div class="helper-note" id="soundHelperNote">
+          Azan dimainkan apabila waktu masuk ketika apps ini terbuka di skrin. Jika apps ditutup atau telefon dikunci, telefon mungkin tidak membenarkan bunyi dimainkan.
         </div>
       </section>
 
@@ -889,6 +934,10 @@
   </div>
 
   <div class="toast-banner" id="toastBanner"></div>
+
+  <script src="vendor/capacitor.js"></script>
+  <script src="vendor/capacitor-local-notifications.js"></script>
+  <script src="vendor/capacitor-app.js"></script>
 
   <script>
     // Senarai zon JAKIM beserta koordinat untuk pengiraan sudut Kiblat & jarak ke Kaabah
@@ -976,8 +1025,32 @@
       zone: "ws_zone_pref",
       format: "ws_format_pref",
       sound: "ws_sound_pref",
-      checklist: "ws_fardu_record"
+      checklist: "ws_fardu_record",
+      alarmEnabled: "ws_alarm_enabled",
+      alarmInfo: "ws_alarm_info"
     };
+
+    // Bunyi yang sudah tersimpan bersama apps (tak perlu muat naik)
+    const BUNDLED_SOUNDS = {
+      azan_penuh: "sounds/azan.mp3",
+      notifikasi_biasa: "sounds/notifikasi.mp3"
+    };
+
+    // Apps Android (Capacitor) atau pelayar biasa?
+    const IS_NATIVE = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+    const LocalNotif = IS_NATIVE && window.capacitorLocalNotifications ? window.capacitorLocalNotifications.LocalNotifications : null;
+    const CapApp = IS_NATIVE && window.capacitorApp ? window.capacitorApp.App : null;
+
+    // Saluran notifikasi Android. Bunyi saluran tidak boleh diubah selepas dibuat,
+    // jadi naikkan nombor versi (v1 -> v2) jika fail bunyi ditukar.
+    const ALARM_CHANNELS = {
+      azan_penuh: { id: "azan_penuh_v1", name: "Azan Penuh", description: "Azan penuh apabila masuk waktu solat", sound: "azan.mp3", importance: 5, visibility: 1, vibration: true },
+      notifikasi_biasa: { id: "bunyi_biasa_v1", name: "Bunyi Biasa", description: "Bunyi loceng ringkas apabila masuk waktu solat", sound: "notifikasi.mp3", importance: 5, visibility: 1, vibration: true },
+      senyap: { id: "senyap_v1", name: "Senyap", description: "Notifikasi tanpa bunyi apabila masuk waktu solat", importance: 2, visibility: 1, vibration: false }
+    };
+    const ALARM_DAYS_AHEAD = 30;
+    const ALARM_TEST_ID = 1;
+    const FARDU_KEYS = ["subuh", "zohor", "asar", "maghrib", "isyak"];
 
     function todayISO() {
       const now = new Date();
@@ -1012,8 +1085,24 @@
       mp3Name: null,
       mp3Blob: null,
       audioPlayer: null,
+      soundUrls: {},
+      currentDay: null,
+      timingsFromApi: false,
       triggeredToday: new Set()
     };
+
+    // Muatkan bunyi terbina dalam sekali sahaja (disimpan dalam telefon oleh service worker)
+    async function preloadBundledSounds() {
+      for (const [mode, path] of Object.entries(BUNDLED_SOUNDS)) {
+        try {
+          const res = await fetch(path);
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          if (!blob.size) continue;
+          state.soundUrls[mode] = URL.createObjectURL(blob);
+        } catch {}
+      }
+    }
 
     function showToast(message) {
       const el = document.getElementById("toastBanner");
@@ -1078,10 +1167,10 @@
       const info = document.getElementById("mp3Status");
       const btnRemove = document.getElementById("btnRemoveMp3");
       if (state.mp3Name && state.mp3Blob) {
-        info.textContent = `Fail MP3 aktif: ${state.mp3Name}`;
+        info.textContent = `Fail azan sendiri digunakan: ${state.mp3Name}`;
         btnRemove.style.display = "inline-block";
       } else {
-        info.textContent = "Tiada fail MP3 dipilih — melodi azan terbina dalam aktif.";
+        info.textContent = "Azan terbina dalam apps sedang digunakan.";
         btnRemove.style.display = "none";
       }
     }
@@ -1095,7 +1184,7 @@
         state.mp3Blob = file;
         updateMp3Ui();
         setSoundMode("azan_penuh");
-        showToast(`MP3 "${file.name}" disimpan untuk Azan Penuh.`);
+        showToast(`Fail "${file.name}" disimpan untuk Azan Penuh.`);
       } catch {
         showToast("Gagal menyimpan fail MP3 pada peranti.");
       }
@@ -1107,7 +1196,7 @@
       state.mp3Name = null;
       state.mp3Blob = null;
       updateMp3Ui();
-      showToast("Fail MP3 telah dibuang.");
+      showToast("Kembali guna azan terbina dalam apps.");
     }
 
     function setSoundMode(mode) {
@@ -1125,6 +1214,7 @@
         senyap: "Senyap"
       };
       document.getElementById("soundBadge").textContent = labels[mode] || "Azan Penuh";
+      if (state.initDone) rescheduleAlarms(true);
     }
 
     function stopAudioPlayer() {
@@ -1197,17 +1287,24 @@
         return;
       }
 
-      if (state.soundMode === "azan_penuh" && state.mp3Blob) {
-        const url = URL.createObjectURL(state.mp3Blob);
+      let url = null;
+      let label = "";
+      if (state.soundMode === "azan_penuh" && state.mp3Blob && !IS_NATIVE) {
+        url = URL.createObjectURL(state.mp3Blob);
+        label = state.mp3Name;
+      } else if (state.soundUrls[state.soundMode]) {
+        url = state.soundUrls[state.soundMode];
+        label = state.soundMode === "azan_penuh" ? "Azan Penuh" : "Bunyi Biasa";
+      }
+
+      if (url) {
         const audio = new Audio(url);
         state.audioPlayer = audio;
-        audio.onended = () => URL.revokeObjectURL(url);
         audio.play().then(() => {
-          showToast(prayerLabel ? `Masuk waktu ${prayerLabel} — Azan Penuh` : `Memainkan: ${state.mp3Name}`);
+          showToast(prayerLabel ? `Masuk waktu ${prayerLabel}` : `Memainkan: ${label}`);
         }).catch(() => {
-          URL.revokeObjectURL(url);
-          playBuiltInAudio("azan_penuh");
-          showToast("Ketik skrin untuk membenarkan main balik audio.");
+          playBuiltInAudio(state.soundMode);
+          showToast("Ketik skrin sekali untuk membenarkan bunyi.");
         });
         return;
       }
@@ -1222,11 +1319,10 @@
         return;
       }
       playNotificationSound(null);
-      if (state.soundMode === "azan_penuh" && !state.mp3Blob) {
-        showToast("Menguji melodi Azan Penuh terbina dalam.");
-      } else if (state.soundMode === "notifikasi_biasa") {
-        showToast("Menguji Bunyi Notifikasi Biasa (nada mesej masuk).");
-      }
+    }
+
+    function stopTestSound() {
+      stopAudioPlayer();
     }
 
     async function requestNotifyPermission() {
@@ -1329,7 +1425,7 @@
         localStorage.setItem(LS_KEYS.zone, state.zone);
         state.triggeredToday.clear();
         renderZoneInfo();
-        refreshPrayerTimes(false);
+        refreshPrayerTimes(false).then(() => rescheduleAlarms(true));
       });
     }
 
@@ -1414,8 +1510,11 @@
         const id = `${todayISO()}_${p.key}`;
         if (state.timings[p.key] === hhmm && !state.triggeredToday.has(id)) {
           state.triggeredToday.add(id);
+          // Apps Android: alarm sistem sudah bunyikan azan, jangan main dua kali.
+          if (IS_NATIVE && localStorage.getItem(LS_KEYS.alarmEnabled) === "1") continue;
+          if (!state.timingsFromApi) continue;
           playNotificationSound(p.label);
-          if ("Notification" in window && Notification.permission === "granted") {
+          if (!IS_NATIVE && "Notification" in window && Notification.permission === "granted") {
             try {
               new Notification(`Masuk Waktu ${p.label}`, {
                 body: `Zon ${state.zone} • ${formatHhMm(state.timings[p.key])}`
@@ -1428,6 +1527,15 @@
 
     function updateClockAndCountdown() {
       const now = new Date();
+      // Tarikh bertukar (lepas tengah malam): ambil jadual hari baharu
+      const today = todayISO();
+      if (state.currentDay && state.currentDay !== today) {
+        state.currentDay = today;
+        state.fardu = loadFarduRecord();
+        state.triggeredToday.clear();
+        refreshPrayerTimes(false);
+        rescheduleAlarms(false);
+      }
       const dateStr = now.toLocaleDateString("ms-MY", {
         weekday: "long",
         day: "numeric",
@@ -1460,6 +1568,70 @@
       return `${String(parseInt(parts[0], 10)).padStart(2, "0")}:${String(parseInt(parts[1], 10)).padStart(2, "0")}`;
     }
 
+    function monthCacheKey(zone, year, month) {
+      return `ws_jadual_${zone}_${year}_${month}`;
+    }
+
+    // Ambil jadual sebulan (JAKIM e-Solat melalui api.waktusolat.app) dan simpan salinan
+    // dalam telefon supaya apps masih tahu waktu solat tanpa internet.
+    async function getMonthPrayers(zone, year, month, preferNetwork = true) {
+      const key = monthCacheKey(zone, year, month);
+      let cached = null;
+      try {
+        cached = JSON.parse(localStorage.getItem(key) || "null");
+      } catch {}
+
+      if (preferNetwork || !cached) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 8000);
+          const url = `https://api.waktusolat.app/v2/solat/${encodeURIComponent(zone)}?year=${year}&month=${month}`;
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("Network response error");
+          const payload = await res.json();
+          if (!Array.isArray(payload.prayers) || !payload.prayers.length) throw new Error("Prayer list missing");
+          const data = { zone, year, month, prayers: payload.prayers, savedAt: Date.now() };
+          try {
+            localStorage.setItem(key, JSON.stringify(data));
+          } catch {}
+          return { data, fromCache: false };
+        } catch {}
+      }
+      return cached && Array.isArray(cached.prayers) ? { data: cached, fromCache: true } : null;
+    }
+
+    // Tukar satu hari dari API kepada waktu (Date) bagi setiap solat
+    function entryToDates(entry, year, month) {
+      const pick = (...names) => {
+        for (const n of names) {
+          if (entry[n] !== undefined && entry[n] !== null && entry[n] !== "") return entry[n];
+        }
+        return null;
+      };
+      const toDate = (val) => {
+        if (val === null) return null;
+        if (typeof val === "number" || /^\d+$/.test(String(val))) return new Date(Number(val) * 1000);
+        const hhmm = normalizeHhMm(val);
+        if (!hhmm) return null;
+        const [h, m] = hhmm.split(":").map((n) => parseInt(n, 10));
+        return new Date(year, month - 1, Number(entry.day), h, m, 0, 0);
+      };
+      return {
+        imsak: toDate(pick("imsak")),
+        subuh: toDate(pick("fajr", "subuh")),
+        syuruk: toDate(pick("syuruk")),
+        zohor: toDate(pick("dhuhr", "zohor")),
+        asar: toDate(pick("asr", "asar")),
+        maghrib: toDate(pick("maghrib")),
+        isyak: toDate(pick("isha", "isyak"))
+      };
+    }
+
+    function dateToHhMm(d) {
+      return d ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : null;
+    }
+
     async function refreshPrayerTimes(showMsg = false) {
       const statusEl = document.getElementById("syncStatus");
       statusEl.textContent = "Menyelaraskan jadual waktu solat...";
@@ -1469,68 +1641,264 @@
       const month = now.getMonth() + 1;
       const day = now.getDate();
 
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        const url = `https://api.waktusolat.app/v2/solat/${encodeURIComponent(state.zone)}?year=${year}&month=${month}`;
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timer);
+      const result = await getMonthPrayers(state.zone, year, month, true);
+      const entry = result ? result.data.prayers.find((p) => Number(p.day) === day) : null;
 
-        if (!res.ok) throw new Error("Network response error");
-        const payload = await res.json();
-        const entry = Array.isArray(payload.prayers)
-          ? payload.prayers.find((p) => Number(p.day) === day) || payload.prayers[0]
-          : null;
-        if (!entry) throw new Error("Prayer entry missing");
-
-        const unixToHhMm = (sec) => {
-          const d = new Date(Number(sec) * 1000);
-          return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-        };
-
-        const imsak = entry.imsak ? (typeof entry.imsak === "number" ? unixToHhMm(entry.imsak) : normalizeHhMm(entry.imsak)) : FALLBACK_TIMINGS.imsak;
-        const subuh = entry.subuh ? (typeof entry.subuh === "number" ? unixToHhMm(entry.subuh) : normalizeHhMm(entry.subuh)) : FALLBACK_TIMINGS.subuh;
-        const syuruk = entry.syuruk ? (typeof entry.syuruk === "number" ? unixToHhMm(entry.syuruk) : normalizeHhMm(entry.syuruk)) : FALLBACK_TIMINGS.syuruk;
-        const zohor = entry.dhuhr ? (typeof entry.dhuhr === "number" ? unixToHhMm(entry.dhuhr) : normalizeHhMm(entry.dhuhr)) : FALLBACK_TIMINGS.zohor;
-        const asar = entry.asr ? (typeof entry.asr === "number" ? unixToHhMm(entry.asr) : normalizeHhMm(entry.asr)) : FALLBACK_TIMINGS.asar;
-        const maghrib = entry.maghrib ? (typeof entry.maghrib === "number" ? unixToHhMm(entry.maghrib) : normalizeHhMm(entry.maghrib)) : FALLBACK_TIMINGS.maghrib;
-        const isyak = entry.isha ? (typeof entry.isha === "number" ? unixToHhMm(entry.isha) : normalizeHhMm(entry.isha)) : FALLBACK_TIMINGS.isyak;
-
-        state.timings = { imsak, subuh, syuruk, zohor, asar, maghrib, isyak };
+      if (entry) {
+        const dates = entryToDates(entry, year, month);
+        const timings = {};
+        for (const p of PRAYERS_LIST) {
+          timings[p.key] = dateToHhMm(dates[p.key]) || FALLBACK_TIMINGS[p.key];
+        }
+        state.timings = timings;
+        state.timingsFromApi = true;
         if (entry.hijri) state.hijri = entry.hijri;
-
-        statusEl.textContent = `Jadual terkini (${state.zone})`;
-        renderPrayerRows();
-        updateClockAndCountdown();
-        if (showMsg) showToast(`Jadual ${state.zone} dikemaskini.`);
-      } catch {
+        statusEl.textContent = result.fromCache
+          ? `Jadual tersimpan dalam telefon (${state.zone}) — tiada internet`
+          : `Jadual terkini (${state.zone})`;
+        if (showMsg) showToast(result.fromCache ? "Tiada internet. Guna jadual yang tersimpan." : `Jadual ${state.zone} dikemaskini.`);
+      } else {
         state.timings = { ...FALLBACK_TIMINGS };
         state.hijri = FALLBACK_TIMINGS.hijri;
-        statusEl.textContent = `Jadual rujukan luar talian (${state.zone})`;
-        renderPrayerRows();
-        updateClockAndCountdown();
-        if (showMsg) showToast("Menggunakan jadual rujukan luar talian.");
+        state.timingsFromApi = false;
+        statusEl.textContent = `Tiada internet — waktu dipaparkan hanya anggaran (${state.zone})`;
+        if (showMsg) showToast("Tiada internet. Sambung internet untuk jadual sebenar.");
+      }
+      renderPrayerRows();
+      updateClockAndCountdown();
+    }
+
+    // ===== Alarm azan apps Android (berbunyi walaupun skrin dikunci / apps ditutup) =====
+    function setAlarmStatus(text, ok) {
+      const box = document.getElementById("alarmBox");
+      document.getElementById("alarmStatus").textContent = text;
+      box.classList.toggle("off", !ok);
+    }
+
+    async function ensureAlarmChannels() {
+      if (!LocalNotif) return;
+      for (const ch of Object.values(ALARM_CHANNELS)) {
+        try {
+          await LocalNotif.createChannel(ch);
+        } catch {}
+      }
+    }
+
+    async function exactAlarmAllowed() {
+      if (!LocalNotif) return false;
+      try {
+        const res = await LocalNotif.checkExactNotificationSetting();
+        return res.exact_alarm === "granted";
+      } catch {
+        return true;
+      }
+    }
+
+    // Senarai waktu fardu dari sekarang hingga ALARM_DAYS_AHEAD hari ke hadapan
+    async function collectUpcomingPrayers(zone) {
+      const now = new Date();
+      const until = new Date(now.getTime() + ALARM_DAYS_AHEAD * 86400000);
+      const months = [];
+      for (let i = 0; i < 3; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        if (d > until) break;
+        months.push({ year: d.getFullYear(), month: d.getMonth() + 1 });
+      }
+      const list = [];
+      for (const { year, month } of months) {
+        const result = await getMonthPrayers(zone, year, month, false);
+        if (!result) continue;
+        for (const entry of result.data.prayers) {
+          const dates = entryToDates(entry, year, month);
+          for (const key of FARDU_KEYS) {
+            const at = dates[key];
+            if (!at || at.getTime() <= now.getTime() + 5000 || at > until) continue;
+            const label = PRAYERS_LIST.find((p) => p.key === key).label;
+            list.push({ key, label, at });
+          }
+        }
+      }
+      list.sort((a, b) => a.at - b.at);
+      return list;
+    }
+
+    function alarmIdFor(at, key) {
+      const ymd = at.getFullYear() * 10000 + (at.getMonth() + 1) * 100 + at.getDate();
+      return ymd * 10 + FARDU_KEYS.indexOf(key) + 1;
+    }
+
+    async function rescheduleAlarms(force = false) {
+      if (!LocalNotif || localStorage.getItem(LS_KEYS.alarmEnabled) !== "1") return;
+      if (!force) {
+        try {
+          const info = JSON.parse(localStorage.getItem(LS_KEYS.alarmInfo) || "null");
+          if (info && info.zone === state.zone && info.mode === state.soundMode && Date.now() - info.at < 6 * 3600000) {
+            showAlarmInfo(info);
+            return;
+          }
+        } catch {}
+      }
+
+      try {
+        const perm = await LocalNotif.checkPermissions();
+        if (perm.display !== "granted") {
+          setAlarmStatus("Izin notifikasi telah ditutup. Tekan Aktifkan Alarm Azan untuk benarkan semula.", false);
+          document.getElementById("btnEnableAlarm").hidden = false;
+          return;
+        }
+
+        await ensureAlarmChannels();
+        const exact = await exactAlarmAllowed();
+        const channel = ALARM_CHANNELS[state.soundMode] || ALARM_CHANNELS.azan_penuh;
+        const upcoming = await collectUpcomingPrayers(state.zone);
+
+        const pending = await LocalNotif.getPending();
+        if (pending.notifications && pending.notifications.length) {
+          await LocalNotif.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+        }
+
+        if (!upcoming.length) {
+          setAlarmStatus("Belum ada jadual waktu solat. Sambung internet dan buka apps semula.", false);
+          return;
+        }
+
+        const notifications = upcoming.map((p) => ({
+          id: alarmIdFor(p.at, p.key),
+          title: `Masuk Waktu ${p.label}`,
+          body: `Zon ${state.zone} • ${formatHhMm(dateToHhMm(p.at))}`,
+          channelId: channel.id,
+          smallIcon: "ic_stat_azan",
+          autoCancel: true,
+          isExactNotification: exact,
+          schedule: { at: p.at, allowWhileIdle: true }
+        }));
+        for (let i = 0; i < notifications.length; i += 50) {
+          await LocalNotif.schedule({ notifications: notifications.slice(i, i + 50) });
+        }
+
+        const last = upcoming[upcoming.length - 1].at;
+        const info = { zone: state.zone, mode: state.soundMode, at: Date.now(), count: notifications.length, until: last.getTime(), next: upcoming[0].at.getTime(), nextLabel: upcoming[0].label, exact };
+        localStorage.setItem(LS_KEYS.alarmInfo, JSON.stringify(info));
+        showAlarmInfo(info);
+      } catch (err) {
+        setAlarmStatus("Alarm tidak dapat dijadualkan. Cuba tekan Aktifkan Alarm Azan sekali lagi.", false);
+        document.getElementById("btnEnableAlarm").hidden = false;
+      }
+    }
+
+    function showAlarmInfo(info) {
+      const until = new Date(info.until).toLocaleDateString("ms-MY", { weekday: "long", day: "numeric", month: "long" });
+      const next = new Date(info.next);
+      const modeText = info.mode === "senyap" ? "tanpa bunyi" : (info.mode === "notifikasi_biasa" ? "dengan bunyi biasa" : "dengan azan penuh");
+      let text = `Alarm aktif ${modeText} untuk 5 waktu fardu sehingga ${until}. Seterusnya: ${info.nextLabel} ${formatHhMm(dateToHhMm(next))}.`;
+      if (!info.exact) text += " Alarm mungkin lewat beberapa minit; tekan Benarkan Alarm Tepat.";
+      setAlarmStatus(text, true);
+      document.getElementById("btnEnableAlarm").hidden = true;
+      document.getElementById("btnExactAlarm").hidden = Boolean(info.exact);
+      document.getElementById("btnTestAlarm").hidden = false;
+    }
+
+    async function enableAlarms() {
+      if (!LocalNotif) return;
+      try {
+        let perm = await LocalNotif.checkPermissions();
+        if (perm.display !== "granted") perm = await LocalNotif.requestPermissions();
+        if (perm.display !== "granted") {
+          setAlarmStatus("Izin notifikasi tidak diberi, jadi alarm tidak boleh berbunyi. Buka Tetapan > Apps > Waktu Solat > Notifikasi untuk benarkan.", false);
+          return;
+        }
+        localStorage.setItem(LS_KEYS.alarmEnabled, "1");
+        setAlarmStatus("Menjadualkan alarm azan...", true);
+        await refreshPrayerTimes(false);
+        await rescheduleAlarms(true);
+      } catch {
+        setAlarmStatus("Alarm tidak dapat diaktifkan. Cuba lagi.", false);
+      }
+    }
+
+    async function openExactAlarmSetting() {
+      if (!LocalNotif) return;
+      try {
+        await LocalNotif.changeExactNotificationSetting();
+      } catch {}
+      await rescheduleAlarms(true);
+    }
+
+    // Uji: alarm berbunyi 10 saat lagi. Kunci skrin untuk dengar seperti waktu sebenar.
+    async function testAlarmSoon() {
+      if (!LocalNotif) return;
+      try {
+        await ensureAlarmChannels();
+        const channel = ALARM_CHANNELS[state.soundMode] || ALARM_CHANNELS.azan_penuh;
+        await LocalNotif.schedule({
+          notifications: [{
+            id: ALARM_TEST_ID,
+            title: "Uji Alarm Waktu Solat",
+            body: "Beginilah bunyi alarm apabila masuk waktu.",
+            channelId: channel.id,
+            smallIcon: "ic_stat_azan",
+            autoCancel: true,
+            isExactNotification: await exactAlarmAllowed(),
+            schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true }
+          }]
+        });
+        showToast("Alarm uji akan berbunyi dalam 10 saat. Kunci skrin sekarang.");
+      } catch {
+        showToast("Alarm uji tidak dapat dijadualkan.");
+      }
+    }
+
+    function setupPlatformUi() {
+      const note = document.getElementById("soundHelperNote");
+      if (IS_NATIVE) {
+        document.getElementById("alarmBox").hidden = false;
+        document.getElementById("customSoundBox").hidden = true;
+        document.getElementById("btnNotifyPerm").hidden = true;
+        note.textContent = "Selepas Alarm Azan diaktifkan, azan berbunyi tepat pada waktunya walaupun skrin dikunci atau apps ditutup. Jika telefon dalam mod senyap atau Jangan Ganggu, bunyi mengikut tetapan telefon. Buka apps sekurang-kurangnya sebulan sekali supaya jadual alarm diperbaharui.";
+        if (localStorage.getItem(LS_KEYS.alarmEnabled) === "1") {
+          setAlarmStatus("Menyemak alarm...", true);
+        }
       }
     }
 
     async function initApp() {
+      state.currentDay = todayISO();
       populateZones();
       renderZoneInfo();
       setTimeFormat(state.timeFormat);
       setSoundMode(state.soundMode);
 
-      const savedMp3 = await loadMp3FromDb();
-      if (savedMp3 && savedMp3.blob) {
-        state.mp3Name = savedMp3.name;
-        state.mp3Blob = savedMp3.blob;
+      setupPlatformUi();
+      preloadBundledSounds();
+
+      if (!IS_NATIVE) {
+        const savedMp3 = await loadMp3FromDb();
+        if (savedMp3 && savedMp3.blob) {
+          state.mp3Name = savedMp3.name;
+          state.mp3Blob = savedMp3.blob;
+        }
       }
       updateMp3Ui();
 
       renderPrayerRows();
       updateClockAndCountdown();
-      refreshPrayerTimes(false);
-
       setInterval(updateClockAndCountdown, 1000);
+
+      await refreshPrayerTimes(false);
+      state.initDone = true;
+
+      if (IS_NATIVE) {
+        await ensureAlarmChannels();
+        await rescheduleAlarms(false);
+        if (CapApp) {
+          CapApp.addListener("resume", async () => {
+            await refreshPrayerTimes(false);
+            await rescheduleAlarms(false);
+          });
+        }
+      } else if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
     }
 
     initApp();

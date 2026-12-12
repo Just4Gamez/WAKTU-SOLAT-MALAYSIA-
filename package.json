@@ -1,0 +1,19 @@
+{
+  "name": "waktu-solat-malaysia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Waktu Solat & Arah Kiblat — apps telefon dengan alarm azan",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "android:sync": "npm run build && npx cap sync android && node scripts/copy-sounds-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
