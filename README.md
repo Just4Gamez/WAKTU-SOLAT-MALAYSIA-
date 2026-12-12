@@ -16,6 +16,14 @@ jadi tak perlu muat naik fail setiap kali.
 2. Buka fail itu. Jika telefon bertanya, benarkan **Pasang apps tidak diketahui** untuk pelayar/Fail (sekali sahaja).
 3. Buka apps **Waktu Solat**. Pilih zon di halaman **Jadual**, kemudian di halaman **Tetapan** tekan **Aktifkan Alarm Azan** dan benarkan notifikasi.
 4. Tekan **Uji Alarm (10 saat)** dan kunci skrin untuk dengar bunyinya.
+5. Di halaman **Tetapan**, pilih bunyi untuk setiap waktu: **Azan**, **Bunyi biasa** atau **Senyap**.
+
+Halaman dalam apps:
+- **Utama:** waktu seterusnya dan ringkasan solat hari ini.
+- **Jadual:** waktu solat hari ini dan pilihan zon.
+- **Rekod:** tanda solat yang sudah dibuat, lihat yang tertinggal hari ini dan 7 hari lepas, tekan ✗ untuk tukar kepada ✓ selepas qada.
+- **Kiblat:** kompas yang ikut arah telefon. Letak telefon mendatar dan pusing sehingga anak panah merah berada di bawah tanda di atas bulatan.
+- **Tetapan:** bunyi setiap waktu, alarm dan cara pasang.
 
 Nota:
 - Buka apps sekurang-kurangnya sebulan sekali supaya jadual alarm diperbaharui (alarm dijadualkan 30 hari ke hadapan).
