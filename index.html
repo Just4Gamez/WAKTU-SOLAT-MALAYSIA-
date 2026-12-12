@@ -739,7 +739,8 @@
     body[data-active-page="utama"] [data-page="utama"],
     body[data-active-page="jadual"] [data-page="jadual"],
     body[data-active-page="kiblat"] [data-page="kiblat"],
-    body[data-active-page="tetapan"] [data-page="tetapan"] { display: block; }
+    body[data-active-page="tetapan"] [data-page="tetapan"],
+    body[data-active-page="rekod"] [data-page="rekod"] { display: block; }
 
     /* Header besar hanya di halaman Utama; halaman lain guna bar tajuk ringkas */
     body:not([data-active-page="utama"]) .hero-header { display: none; }
@@ -777,7 +778,7 @@
       bottom: 0;
       z-index: 50;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       max-width: 540px;
       margin: 0 auto;
       height: calc(var(--tabbar-h) + var(--safe-bottom));
@@ -796,10 +797,11 @@
       background: transparent;
       color: var(--ink-muted);
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       min-height: 48px;
+      padding: 0;
     }
     .tab-btn svg { width: 24px; height: 24px; }
     .tab-btn.active { color: var(--bronze-deep); }
@@ -810,7 +812,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 52px;
+      width: 46px;
       height: 30px;
       border-radius: 999px;
       transition: background 0.15s ease;
@@ -862,6 +864,136 @@
       border-radius: 12px;
       padding: 10px 12px;
     }
+
+    /* ===== Bunyi berasingan untuk setiap waktu ===== */
+    .waktu-sound-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .waktu-sound-row {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFDF9;
+    }
+    .waktu-sound-row.all-row { background: rgba(123, 90, 60, 0.06); border-style: dashed; }
+    .waktu-sound-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .waktu-sound-time { font-size: 13px; font-weight: 700; color: var(--bronze-mid); font-variant-numeric: tabular-nums; }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-btn {
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.on { background: var(--bronze-deep); border-color: var(--bronze-deep); color: #FFFFFF; }
+
+    /* ===== Rekod solat ===== */
+    .rekod-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 60px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFDF9;
+    }
+    .rekod-row + .rekod-row { margin-top: 8px; }
+    .rekod-row .grow { flex: 1; min-width: 0; }
+    .rekod-row.st-done { background: var(--done-bg); border-color: #2B844C; }
+    .rekod-row.st-missed { background: #FBEAE7; border-color: #C0503F; }
+    .rekod-row.st-now { background: #FBF1E4; border-color: var(--bronze-mid); }
+    .rekod-status { display: block; font-size: 12px; font-weight: 600; margin-top: 2px; color: var(--ink-muted); }
+    .st-done .rekod-status { color: var(--done-ink); }
+    .st-missed .rekod-status { color: #A33A2B; }
+    .rekod-btn {
+      min-width: 92px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--bronze-deep);
+      background: var(--bronze-deep);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rekod-btn.undo { background: #FFFFFF; color: var(--ink-muted); border-color: var(--border-strong); }
+    .rekod-btn:disabled { opacity: 0.45; cursor: default; }
+    .rekod-summary { font-size: 13.5px; font-weight: 600; color: var(--ink-main); margin-bottom: 10px; line-height: 1.5; }
+    .rekod-summary .bad { color: #A33A2B; }
+    .rekod-summary .good { color: var(--done-ink); }
+    .history-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 12.5px; }
+    .history-table th { font-weight: 700; color: var(--ink-muted); font-size: 11px; padding: 0 2px; text-align: center; }
+    .history-table th:first-child, .history-table td:first-child { text-align: left; }
+    .history-table td { text-align: center; padding: 0 2px; }
+    .history-table td:first-child { font-weight: 700; color: var(--ink-main); white-space: nowrap; }
+    .hcell {
+      width: 100%;
+      min-width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink-muted);
+    }
+    .hcell.done { background: var(--done-bg); border-color: #2B844C; color: var(--done-ink); }
+    .hcell.missed { background: #FBEAE7; border-color: #C0503F; color: #A33A2B; }
+    .hcell.na { background: transparent; border-style: dashed; cursor: default; }
+    .utama-rekod { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+    .utama-chip { text-align: center; padding: 8px 2px; border-radius: 12px; border: 1.5px solid var(--border-soft); background: #FFFDF9; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+    .utama-chip .ic { display: block; font-size: 16px; margin-bottom: 2px; }
+    .utama-chip.done { background: var(--done-bg); border-color: #2B844C; color: var(--done-ink); }
+    .utama-chip.missed { background: #FBEAE7; border-color: #C0503F; color: #A33A2B; }
+    .utama-chip.now { background: #FBF1E4; border-color: var(--bronze-mid); color: var(--bronze-deep); }
+
+    /* ===== Kompas hidup ===== */
+    .compass-wrap { position: relative; display: inline-block; }
+    .compass-pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 16px solid var(--bronze-deep);
+      z-index: 3;
+    }
+    .compass-rose {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s linear;
+    }
+    .compass-rose .cd { position: absolute; font-size: 14px; font-weight: 800; color: var(--ink-muted); }
+    .compass-rose .cd.n { top: 10px; color: #B43729; }
+    .compass-rose .cd.s { bottom: 10px; }
+    .compass-rose .cd.e { right: 12px; }
+    .compass-rose .cd.w { left: 12px; }
+    .compass-dial.aligned { border-color: #2B844C; box-shadow: 0 0 0 6px rgba(43, 132, 76, 0.18); }
+    .compass-status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(123, 90, 60, 0.08);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink-main);
+    }
+    .compass-status.ok { background: var(--done-bg); color: var(--done-ink); }
   </style>
 </head>
 <body data-active-page="utama">
@@ -985,8 +1117,17 @@
           </div>
         </div>
         <div class="next-zone" id="nextZone">Zon SGR01</div>
+      </section>
+
+      <!-- Ringkasan rekod solat hari ini -->
+      <section class="card" data-page="utama">
+        <div class="card-header">
+          <h2 class="card-title">Solat Hari Ini</h2>
+          <span class="card-badge" id="utamaRekodCount">0 / 5</span>
+        </div>
+        <div class="utama-rekod" id="utamaRekod"></div>
         <div class="action-grid card-actions">
-          <button type="button" class="btn-secondary" onclick="showPage('jadual')">Jadual hari ini</button>
+          <button type="button" class="btn-primary" onclick="showPage('rekod')">Tanda solat</button>
           <button type="button" class="btn-secondary" onclick="showPage('kiblat')">Arah Kiblat</button>
         </div>
       </section>
@@ -1010,31 +1151,8 @@
           <span class="card-badge" id="soundBadge">Azan Penuh</span>
         </div>
 
-        <div class="sound-choices">
-          <label class="sound-choice" id="choice-azan_penuh">
-            <input type="radio" name="soundMode" value="azan_penuh" onchange="setSoundMode('azan_penuh')" />
-            <div>
-              <div class="sound-name">Azan Penuh</div>
-              <div class="sound-desc">Bunyi azan penuh yang sudah tersimpan dalam apps. Tak perlu muat naik apa-apa.</div>
-            </div>
-          </label>
-
-          <label class="sound-choice" id="choice-notifikasi_biasa">
-            <input type="radio" name="soundMode" value="notifikasi_biasa" onchange="setSoundMode('notifikasi_biasa')" />
-            <div>
-              <div class="sound-name">Bunyi Notifikasi Biasa</div>
-              <div class="sound-desc">Bunyi loceng ringkas yang sudah tersimpan dalam apps.</div>
-            </div>
-          </label>
-
-          <label class="sound-choice" id="choice-senyap">
-            <input type="radio" name="soundMode" value="senyap" onchange="setSoundMode('senyap')" />
-            <div>
-              <div class="sound-name">Senyap</div>
-              <div class="sound-desc">Tiada bunyi dimainkan apabila masuk waktu.</div>
-            </div>
-          </label>
-        </div>
+        <div class="sound-desc" style="margin-bottom:10px;">Pilih bunyi untuk setiap waktu. Azan penuh dan bunyi biasa sudah tersimpan dalam apps.</div>
+        <div class="waktu-sound-list" id="waktuSoundList"></div>
 
         <!-- Alarm azan (apps Android sahaja): berbunyi walaupun skrin dikunci -->
         <div class="alarm-box off" id="alarmBox" hidden>
@@ -1059,13 +1177,38 @@
         </details>
 
         <div class="action-grid">
-          <button type="button" class="btn-primary" onclick="testSound()">Uji Bunyi</button>
+          <button type="button" class="btn-primary" onclick="testSound('azan_penuh')">Uji Azan</button>
+          <button type="button" class="btn-secondary" onclick="testSound('notifikasi_biasa')">Uji Bunyi Biasa</button>
+        </div>
+        <div class="action-grid card-actions">
+          <button type="button" class="btn-secondary" onclick="stopTestSound()">Hentikan Bunyi</button>
           <button type="button" class="btn-secondary" id="btnNotifyPerm" onclick="requestNotifyPermission()">Izin Notifikasi</button>
         </div>
 
         <div class="helper-note" id="soundHelperNote">
           Azan dimainkan apabila waktu masuk ketika apps ini terbuka di skrin. Jika apps ditutup atau telefon dikunci, telefon mungkin tidak membenarkan bunyi dimainkan.
         </div>
+      </section>
+
+
+      <!-- Rekod solat: tanda yang sudah dibuat, lihat yang tertinggal -->
+      <section class="card" data-page="rekod">
+        <div class="card-header">
+          <h2 class="card-title">Hari Ini</h2>
+          <span class="card-badge" id="rekodTodayCount">0 / 5</span>
+        </div>
+        <div class="rekod-summary" id="rekodTodaySummary"></div>
+        <div id="rekodToday"></div>
+      </section>
+
+      <section class="card" data-page="rekod">
+        <div class="card-header">
+          <h2 class="card-title">7 Hari Lepas</h2>
+          <span class="card-badge" id="rekodWeekCount"></span>
+        </div>
+        <div class="rekod-summary" id="rekodWeekSummary"></div>
+        <table class="history-table" id="rekodHistory"></table>
+        <div class="helper-note">✓ selesai, ✗ tertinggal. Tekan kotak untuk tukar, contohnya selepas qada. Rekod disimpan dalam telefon ini sahaja.</div>
       </section>
 
       <!-- Kompas & Sudut Arah Kiblat -->
@@ -1075,14 +1218,22 @@
           <span class="card-badge" id="qiblaZone">SGR01</span>
         </div>
         <div class="qibla-card-body qibla-page-body">
-          <div class="compass-dial" aria-hidden="true">
-            <span class="compass-n">U</span>
-            <div class="compass-needle" id="qiblaNeedle"></div>
+          <div class="compass-wrap">
+            <div class="compass-pointer" aria-hidden="true"></div>
+            <div class="compass-dial" id="compassDial" aria-hidden="true">
+              <div class="compass-rose" id="compassRose">
+                <span class="cd n">U</span><span class="cd e">T</span><span class="cd s">S</span><span class="cd w">B</span>
+                <div class="compass-needle" id="qiblaNeedle"></div>
+              </div>
+            </div>
           </div>
           <div>
             <div class="qibla-angle" id="qiblaBearing">292.4° Barat Laut</div>
             <div class="qibla-sub" id="qiblaDistance">Jarak anggaran ke Kaabah: ~7,070 km</div>
-            <div class="qibla-sub">Sudut darjah dikira dari arah Utara Benar.</div>
+            <div class="compass-status" id="compassStatus">Letak telefon mendatar. Kompas akan mula sendiri.</div>
+            <button type="button" class="btn-primary btn-link" id="btnCompass" onclick="startCompass(true)" hidden style="width:100%;">Hidupkan Kompas</button>
+            <div class="qibla-sub">Anak panah merah menunjuk ke Kaabah. Pusing badan sehingga anak panah merah tepat di bawah segi tiga coklat di atas bulatan. Sudut dikira dari Utara Benar.</div>
+            <div class="qibla-sub">Kalau arah nampak tak betul, jauhkan telefon dari besi atau magnet, kemudian gerakkan telefon seperti angka 8 beberapa kali.</div>
           </div>
         </div>
       </section>
@@ -1136,6 +1287,10 @@
     <button type="button" class="tab-btn" data-tab="jadual" onclick="showPage('jadual')">
       <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/></svg></span>
       Jadual
+    </button>
+    <button type="button" class="tab-btn" data-tab="rekod" onclick="showPage('rekod')">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+      Rekod
     </button>
     <button type="button" class="tab-btn" data-tab="kiblat" onclick="showPage('kiblat')">
       <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
@@ -1240,6 +1395,9 @@
       format: "ws_format_pref",
       sound: "ws_sound_pref",
       checklist: "ws_fardu_record",
+      soundPer: "ws_bunyi_setiap_waktu",
+      rekod: "ws_rekod_solat",
+      rekodStart: "ws_rekod_mula",
       alarmEnabled: "ws_alarm_enabled",
       alarmInfo: "ws_alarm_info"
     };
@@ -1271,31 +1429,74 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    function loadFarduRecord() {
+    function isoOf(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    // Rekod solat untuk banyak hari: { "2026-12-12": { subuh: true, ... }, ... }
+    function loadRekodAll() {
+      let all = {};
+      try { all = JSON.parse(localStorage.getItem(LS_KEYS.rekod) || "{}") || {}; } catch { all = {}; }
+      // Pindahkan rekod lama (satu hari sahaja) ke format baharu
       try {
-        const raw = localStorage.getItem(LS_KEYS.checklist);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        return parsed.date === todayISO() ? (parsed.items || {}) : {};
-      } catch {
-        return {};
+        const old = JSON.parse(localStorage.getItem(LS_KEYS.checklist) || "null");
+        if (old && old.date && old.items) {
+          all[old.date] = Object.assign({}, old.items, all[old.date] || {});
+          localStorage.removeItem(LS_KEYS.checklist);
+          localStorage.setItem(LS_KEYS.rekod, JSON.stringify(all));
+        }
+      } catch {}
+      if (!localStorage.getItem(LS_KEYS.rekodStart)) {
+        const dates = Object.keys(all).sort();
+        localStorage.setItem(LS_KEYS.rekodStart, dates[0] && dates[0] < todayISO() ? dates[0] : todayISO());
       }
+      return all;
+    }
+
+    function saveRekodAll(all) {
+      // Simpan 120 hari terakhir sahaja
+      const keys = Object.keys(all).sort();
+      while (keys.length > 120) delete all[keys.shift()];
+      localStorage.setItem(LS_KEYS.rekod, JSON.stringify(all));
+    }
+
+    function loadFarduRecord() {
+      return Object.assign({}, state && state.rekod ? (state.rekod[todayISO()] || {}) : {});
+    }
+
+    function setSolatDone(dateIso, key, done) {
+      if (!state.rekod[dateIso]) state.rekod[dateIso] = {};
+      if (done) state.rekod[dateIso][key] = true; else delete state.rekod[dateIso][key];
+      if (!Object.keys(state.rekod[dateIso]).length) delete state.rekod[dateIso];
+      saveRekodAll(state.rekod);
+      if (dateIso === todayISO()) state.fardu = Object.assign({}, state.rekod[dateIso] || {});
+      renderPrayerRows();
     }
 
     function saveFarduRecord(items) {
-      localStorage.setItem(LS_KEYS.checklist, JSON.stringify({
-        date: todayISO(),
-        items
-      }));
+      state.rekod[todayISO()] = Object.assign({}, items);
+      saveRekodAll(state.rekod);
+    }
+
+    function loadSoundPer() {
+      const legacy = localStorage.getItem(LS_KEYS.sound) || "azan_penuh";
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(LS_KEYS.soundPer) || "{}") || {}; } catch { saved = {}; }
+      const out = {};
+      for (const k of FARDU_KEYS) {
+        out[k] = ["azan_penuh", "notifikasi_biasa", "senyap"].includes(saved[k]) ? saved[k] : legacy;
+      }
+      return out;
     }
 
     const state = {
       zone: localStorage.getItem(LS_KEYS.zone) || "SGR01",
       timeFormat: localStorage.getItem(LS_KEYS.format) || "24",
-      soundMode: localStorage.getItem(LS_KEYS.sound) || "azan_penuh",
+      soundPer: null,
+      rekod: {},
       timings: { ...FALLBACK_TIMINGS },
       hijri: FALLBACK_TIMINGS.hijri,
-      fardu: loadFarduRecord(),
+      fardu: {},
       mp3Name: null,
       mp3Blob: null,
       audioPlayer: null,
@@ -1397,7 +1598,6 @@
         state.mp3Name = file.name;
         state.mp3Blob = file;
         updateMp3Ui();
-        setSoundMode("azan_penuh");
         showToast(`Fail "${file.name}" disimpan untuk Azan Penuh.`);
       } catch {
         showToast("Gagal menyimpan fail MP3 pada peranti.");
@@ -1413,22 +1613,53 @@
       showToast("Kembali guna azan terbina dalam apps.");
     }
 
-    function setSoundMode(mode) {
-      state.soundMode = mode;
-      localStorage.setItem(LS_KEYS.sound, mode);
-      document.querySelectorAll(".sound-choice").forEach((el) => el.classList.remove("selected"));
-      const active = document.getElementById(`choice-${mode}`);
-      if (active) active.classList.add("selected");
-      const radio = document.querySelector(`input[name="soundMode"][value="${mode}"]`);
-      if (radio) radio.checked = true;
+    const SOUND_LABELS = { azan_penuh: "Azan", notifikasi_biasa: "Bunyi biasa", senyap: "Senyap" };
 
-      const labels = {
-        azan_penuh: "Azan Penuh",
-        notifikasi_biasa: "Notifikasi Biasa",
-        senyap: "Senyap"
-      };
-      document.getElementById("soundBadge").textContent = labels[mode] || "Azan Penuh";
+    // Tetapkan bunyi untuk satu waktu (key) atau semua waktu (key = "semua")
+    function setWaktuSound(key, mode) {
+      const keys = key === "semua" ? FARDU_KEYS : [key];
+      keys.forEach((k) => { state.soundPer[k] = mode; });
+      localStorage.setItem(LS_KEYS.soundPer, JSON.stringify(state.soundPer));
+      renderSoundSettings();
       if (state.initDone) rescheduleAlarms(true);
+    }
+
+    function renderSoundSettings() {
+      const list = document.getElementById("waktuSoundList");
+      if (!list) return;
+      list.innerHTML = "";
+      const modes = ["azan_penuh", "notifikasi_biasa", "senyap"];
+      const values = FARDU_KEYS.map((k) => state.soundPer[k]);
+      const same = values.every((v) => v === values[0]) ? values[0] : null;
+      const rows = [{ key: "semua", label: "Semua waktu", time: "" }].concat(
+        FARDU_KEYS.map((k) => ({ key: k, label: PRAYERS_LIST.find((p) => p.key === k).label, time: formatHhMm(state.timings[k]) }))
+      );
+      rows.forEach((r) => {
+        const row = document.createElement("div");
+        row.className = "waktu-sound-row" + (r.key === "semua" ? " all-row" : "");
+        const cur = r.key === "semua" ? same : state.soundPer[r.key];
+        const head = document.createElement("div");
+        head.className = "waktu-sound-head";
+        head.innerHTML = `<span class="sound-name"></span><span class="waktu-sound-time"></span>`;
+        head.children[0].textContent = r.label;
+        head.children[1].textContent = r.time;
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        modes.forEach((m) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "seg-btn" + (cur === m ? " on" : "");
+          b.textContent = SOUND_LABELS[m];
+          b.setAttribute("aria-pressed", cur === m ? "true" : "false");
+          b.onclick = () => setWaktuSound(r.key, m);
+          seg.appendChild(b);
+        });
+        row.appendChild(head);
+        row.appendChild(seg);
+        list.appendChild(row);
+      });
+      const badge = document.getElementById("soundBadge");
+      badge.textContent = same ? (same === "azan_penuh" ? "Azan Penuh" : same === "notifikasi_biasa" ? "Bunyi Biasa" : "Senyap") : "Ikut waktu";
     }
 
     function stopAudioPlayer() {
@@ -1494,21 +1725,22 @@
       } catch {}
     }
 
-    function playNotificationSound(prayerLabel) {
+    function playNotificationSound(prayerLabel, mode) {
       stopAudioPlayer();
-      if (state.soundMode === "senyap") {
+      mode = mode || "azan_penuh";
+      if (mode === "senyap") {
         if (prayerLabel) showToast(`Masuk waktu ${prayerLabel} (Senyap)`);
         return;
       }
 
       let url = null;
       let label = "";
-      if (state.soundMode === "azan_penuh" && state.mp3Blob && !IS_NATIVE) {
+      if (mode === "azan_penuh" && state.mp3Blob && !IS_NATIVE) {
         url = URL.createObjectURL(state.mp3Blob);
         label = state.mp3Name;
-      } else if (state.soundUrls[state.soundMode]) {
-        url = state.soundUrls[state.soundMode];
-        label = state.soundMode === "azan_penuh" ? "Azan Penuh" : "Bunyi Biasa";
+      } else if (state.soundUrls[mode]) {
+        url = state.soundUrls[mode];
+        label = mode === "azan_penuh" ? "Azan Penuh" : "Bunyi Biasa";
       }
 
       if (url) {
@@ -1517,22 +1749,18 @@
         audio.play().then(() => {
           showToast(prayerLabel ? `Masuk waktu ${prayerLabel}` : `Memainkan: ${label}`);
         }).catch(() => {
-          playBuiltInAudio(state.soundMode);
+          playBuiltInAudio(mode);
           showToast("Ketik skrin sekali untuk membenarkan bunyi.");
         });
         return;
       }
 
-      playBuiltInAudio(state.soundMode);
+      playBuiltInAudio(mode);
       if (prayerLabel) showToast(`Masuk waktu ${prayerLabel}`);
     }
 
-    function testSound() {
-      if (state.soundMode === "senyap") {
-        showToast("Mod Senyap aktif. Pilih Azan Penuh atau Bunyi Notifikasi Biasa.");
-        return;
-      }
-      playNotificationSound(null);
+    function testSound(mode) {
+      playNotificationSound(null, mode || "azan_penuh");
     }
 
     function stopTestSound() {
@@ -1620,9 +1848,11 @@
       document.getElementById("nextZone").textContent = `Zon ${zone.code}: ${zone.state}, ${zone.areas}`;
 
       const { bearing, dist } = computeQiblaBearing(zone.lat, zone.lon);
-      document.getElementById("qiblaBearing").textContent = `${bearing}° Barat Laut`;
+      state.qiblaBearing = bearing;
+      document.getElementById("qiblaBearing").textContent = `${bearing}° ${arahMataAngin(bearing)}`;
       document.getElementById("qiblaDistance").textContent = `Jarak anggaran ke Kaabah: ~${dist.toLocaleString()} km`;
       document.getElementById("qiblaNeedle").style.transform = `rotate(${bearing}deg)`;
+      updateCompassView();
     }
 
     function populateZones() {
@@ -1698,11 +1928,7 @@
           btn.type = "button";
           btn.className = "fardu-btn" + (isDone ? " done" : "");
           btn.textContent = isDone ? "✓ Selesai" : "Tanda";
-          btn.onclick = () => {
-            state.fardu[p.key] = !state.fardu[p.key];
-            saveFarduRecord(state.fardu);
-            renderPrayerRows();
-          };
+          btn.onclick = () => setSolatDone(todayISO(), p.key, !state.fardu[p.key]);
           right.appendChild(btn);
         }
 
@@ -1713,6 +1939,8 @@
 
       document.getElementById("farduCount").textContent = `${doneFardu} / 5 Solat`;
       document.getElementById("farduProgress").style.width = `${(doneFardu / 5) * 100}%`;
+      if (state.rekod) renderRekod();
+      if (state.soundPer) renderSoundSettings();
     }
 
     function checkPrayerArrival(now) {
@@ -1728,7 +1956,7 @@
           // Apps Android: alarm sistem sudah bunyikan azan, jangan main dua kali.
           if (IS_NATIVE && localStorage.getItem(LS_KEYS.alarmEnabled) === "1") continue;
           if (!state.timingsFromApi) continue;
-          playNotificationSound(p.label);
+          playNotificationSound(p.label, state.soundPer[p.key]);
           if (!IS_NATIVE && "Notification" in window && Notification.permission === "granted") {
             try {
               new Notification(`Masuk Waktu ${p.label}`, {
@@ -1748,6 +1976,7 @@
         state.currentDay = today;
         state.fardu = loadFarduRecord();
         state.triggeredToday.clear();
+        renderRekod();
         refreshPrayerTimes(false);
         rescheduleAlarms(false);
       }
@@ -1774,6 +2003,13 @@
       document.getElementById("cdSeconds").textContent = String(s).padStart(2, "0");
 
       checkPrayerArrival(now);
+
+      // Status rekod (tertinggal / dalam waktu) berubah ikut masa: kemas kini setiap minit
+      const minuteKey = `${today}_${now.getHours()}_${now.getMinutes()}`;
+      if (state.rekod && state.lastRekodMinute !== minuteKey) {
+        state.lastRekodMinute = minuteKey;
+        renderRekod();
+      }
     }
 
     function normalizeHhMm(val) {
@@ -1947,7 +2183,7 @@
       if (!force) {
         try {
           const info = JSON.parse(localStorage.getItem(LS_KEYS.alarmInfo) || "null");
-          if (info && info.zone === state.zone && info.mode === state.soundMode && Date.now() - info.at < 6 * 3600000) {
+          if (info && info.zone === state.zone && info.mode === JSON.stringify(state.soundPer) && Date.now() - info.at < 6 * 3600000) {
             showAlarmInfo(info);
             return;
           }
@@ -1964,7 +2200,6 @@
 
         await ensureAlarmChannels();
         const exact = await exactAlarmAllowed();
-        const channel = ALARM_CHANNELS[state.soundMode] || ALARM_CHANNELS.azan_penuh;
         const upcoming = await collectUpcomingPrayers(state.zone);
 
         const pending = await LocalNotif.getPending();
@@ -1981,7 +2216,7 @@
           id: alarmIdFor(p.at, p.key),
           title: `Masuk Waktu ${p.label}`,
           body: `Zon ${state.zone} • ${formatHhMm(dateToHhMm(p.at))}`,
-          channelId: channel.id,
+          channelId: (ALARM_CHANNELS[state.soundPer[p.key]] || ALARM_CHANNELS.azan_penuh).id,
           smallIcon: "ic_stat_azan",
           autoCancel: true,
           isExactNotification: exact,
@@ -1992,7 +2227,7 @@
         }
 
         const last = upcoming[upcoming.length - 1].at;
-        const info = { zone: state.zone, mode: state.soundMode, at: Date.now(), count: notifications.length, until: last.getTime(), next: upcoming[0].at.getTime(), nextLabel: upcoming[0].label, exact };
+        const info = { zone: state.zone, mode: JSON.stringify(state.soundPer), at: Date.now(), count: notifications.length, until: last.getTime(), next: upcoming[0].at.getTime(), nextLabel: upcoming[0].label, exact };
         localStorage.setItem(LS_KEYS.alarmInfo, JSON.stringify(info));
         showAlarmInfo(info);
       } catch (err) {
@@ -2004,8 +2239,8 @@
     function showAlarmInfo(info) {
       const until = new Date(info.until).toLocaleDateString("ms-MY", { weekday: "long", day: "numeric", month: "long" });
       const next = new Date(info.next);
-      const modeText = info.mode === "senyap" ? "tanpa bunyi" : (info.mode === "notifikasi_biasa" ? "dengan bunyi biasa" : "dengan azan penuh");
-      let text = `Alarm aktif ${modeText} untuk 5 waktu fardu sehingga ${until}. Seterusnya: ${info.nextLabel} ${formatHhMm(dateToHhMm(next))}.`;
+      const parts = FARDU_KEYS.map((k) => `${PRAYERS_LIST.find((p) => p.key === k).label}: ${SOUND_LABELS[state.soundPer[k]] || "Azan"}`);
+      let text = `Alarm aktif untuk 5 waktu fardu sehingga ${until} (${parts.join(", ")}). Seterusnya: ${info.nextLabel} ${formatHhMm(dateToHhMm(next))}.`;
       if (!info.exact) text += " Alarm mungkin lewat beberapa minit; tekan Benarkan Alarm Tepat.";
       setAlarmStatus(text, true);
       document.getElementById("btnEnableAlarm").hidden = true;
@@ -2044,7 +2279,10 @@
       if (!LocalNotif) return;
       try {
         await ensureAlarmChannels();
-        const channel = ALARM_CHANNELS[state.soundMode] || ALARM_CHANNELS.azan_penuh;
+        const nextP = getNextPrayer(new Date());
+        const nextKey = FARDU_KEYS.includes(nextP.key) ? nextP.key : "subuh";
+        const mode = state.soundPer[nextKey] || "azan_penuh";
+        const channel = ALARM_CHANNELS[mode] || ALARM_CHANNELS.azan_penuh;
         await LocalNotif.schedule({
           notifications: [{
             id: ALARM_TEST_ID,
@@ -2057,18 +2295,304 @@
             schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true }
           }]
         });
-        showToast("Alarm uji akan berbunyi dalam 10 saat. Kunci skrin sekarang.");
+        const nextLabel = PRAYERS_LIST.find((p) => p.key === nextKey).label;
+        showToast(`Alarm uji (${SOUND_LABELS[mode]}, seperti ${nextLabel}) dalam 10 saat. Kunci skrin sekarang.`);
       } catch {
         showToast("Alarm uji tidak dapat dijadualkan.");
       }
     }
 
 
+
+    // ===== Rekod solat =====
+    // Waktu tamat setiap solat: Subuh->Syuruk, Zohor->Asar, Asar->Maghrib, Maghrib->Isyak, Isyak->Subuh esok
+    const WAKTU_TAMAT = { subuh: "syuruk", zohor: "asar", asar: "maghrib", maghrib: "isyak", isyak: null };
+
+    function solatStatus(dateIso, key, now) {
+      const done = Boolean((state.rekod[dateIso] || {})[key]);
+      if (done) return "done";
+      const today = todayISO();
+      if (dateIso < today) {
+        // Isyak semalam masih dalam waktu sehingga Subuh hari ini
+        const y = new Date(now); y.setDate(y.getDate() - 1);
+        if (key === "isyak" && dateIso === isoOf(y)) {
+          const subuh = parseTodayHhMm(state.timings.subuh);
+          if (subuh && now < subuh) return "now";
+        }
+        return "missed";
+      }
+      if (dateIso > today) return "future";
+      const start = parseTodayHhMm(state.timings[key]);
+      if (!start || now < start) return "future";
+      const endKey = WAKTU_TAMAT[key];
+      const end = endKey ? parseTodayHhMm(state.timings[endKey]) : null;
+      if (end && now >= end) return "missed";
+      return "now";
+    }
+
+    function rekodStartIso() {
+      return localStorage.getItem(LS_KEYS.rekodStart) || todayISO();
+    }
+
+    function renderRekod() {
+      if (!document.getElementById("rekodToday")) return;
+      const now = new Date();
+      const today = todayISO();
+      const labels = Object.fromEntries(PRAYERS_LIST.map((p) => [p.key, p.label]));
+      const statusText = {
+        done: "Selesai",
+        missed: "Tertinggal",
+        now: "Dalam waktu, belum ditanda",
+        future: "Belum masuk waktu"
+      };
+
+      // Hari ini
+      const box = document.getElementById("rekodToday");
+      box.innerHTML = "";
+      let doneCount = 0, missedToday = [], yIsyakNow = false;
+      FARDU_KEYS.forEach((k) => {
+        const st = solatStatus(today, k, now);
+        if (st === "done") doneCount++;
+        if (st === "missed") missedToday.push(labels[k]);
+        const row = document.createElement("div");
+        row.className = "rekod-row st-" + st;
+        const left = document.createElement("div");
+        left.className = "grow";
+        left.innerHTML = `<span class="prayer-label"></span><span class="rekod-status"></span>`;
+        left.children[0].textContent = `${labels[k]} · ${formatHhMm(state.timings[k])}`;
+        left.children[1].textContent = (st === "done" ? "✓ " : st === "missed" ? "✗ " : "") + statusText[st];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rekod-btn" + (st === "done" ? " undo" : "");
+        btn.textContent = st === "done" ? "Batal" : "Dah solat";
+        btn.disabled = st === "future";
+        btn.onclick = () => setSolatDone(today, k, st !== "done");
+        row.appendChild(left);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+      document.getElementById("rekodTodayCount").textContent = `${doneCount} / 5`;
+      const sumEl = document.getElementById("rekodTodaySummary");
+      sumEl.innerHTML = "";
+      const sumSpan = document.createElement("span");
+      if (missedToday.length) {
+        sumSpan.className = "bad";
+        sumSpan.textContent = `Tertinggal hari ini: ${missedToday.join(", ")}.`;
+      } else if (doneCount === 5) {
+        sumSpan.className = "good";
+        sumSpan.textContent = "Alhamdulillah, semua 5 waktu hari ini selesai.";
+      } else {
+        sumSpan.textContent = "Tiada yang tertinggal setakat ini.";
+      }
+      sumEl.appendChild(sumSpan);
+
+      // Kalau Isyak semalam masih dalam waktu, ingatkan
+      const yd = new Date(now); yd.setDate(yd.getDate() - 1);
+      const yIso = isoOf(yd);
+      if (yIso >= rekodStartIso() && solatStatus(yIso, "isyak", now) === "now") {
+        const extra = document.createElement("div");
+        extra.className = "rekod-row st-now";
+        extra.innerHTML = `<div class="grow"><span class="prayer-label">Isyak semalam</span><span class="rekod-status">Masih dalam waktu sehingga Subuh</span></div>`;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "rekod-btn"; b.textContent = "Dah solat";
+        b.onclick = () => setSolatDone(yIso, "isyak", true);
+        extra.appendChild(b);
+        box.prepend(extra);
+      }
+
+      // 7 hari lepas (tidak termasuk hari ini)
+      const start = rekodStartIso();
+      const table = document.getElementById("rekodHistory");
+      table.innerHTML = "";
+      const head = document.createElement("tr");
+      head.innerHTML = "<th>Tarikh</th>" + FARDU_KEYS.map((k) => `<th>${labels[k].slice(0, 3)}</th>`).join("");
+      table.appendChild(head);
+      let missedWeek = 0, daysShown = 0;
+      for (let i = 1; i <= 7; i++) {
+        const d = new Date(now); d.setDate(d.getDate() - i);
+        const iso = isoOf(d);
+        const tr = document.createElement("tr");
+        const dateCell = document.createElement("td");
+        dateCell.textContent = d.toLocaleDateString("ms-MY", { weekday: "short", day: "numeric", month: "short" });
+        tr.appendChild(dateCell);
+        const before = iso < start;
+        if (!before) daysShown++;
+        FARDU_KEYS.forEach((k) => {
+          const td = document.createElement("td");
+          const b = document.createElement("button");
+          b.type = "button";
+          if (before) {
+            b.className = "hcell na"; b.textContent = "·"; b.disabled = true;
+            b.setAttribute("aria-label", `${labels[k]} ${iso}: sebelum rekod bermula`);
+          } else {
+            const st = solatStatus(iso, k, now);
+            const done = st === "done";
+            if (st === "missed") missedWeek++;
+            b.className = "hcell " + (done ? "done" : st === "missed" ? "missed" : "");
+            b.textContent = done ? "✓" : st === "missed" ? "✗" : "–";
+            b.setAttribute("aria-label", `${labels[k]} ${iso}: ${done ? "selesai" : "tertinggal"}`);
+            b.onclick = () => setSolatDone(iso, k, !done);
+          }
+          td.appendChild(b);
+          tr.appendChild(td);
+        });
+        table.appendChild(tr);
+      }
+      document.getElementById("rekodWeekCount").textContent = missedWeek ? `${missedWeek} tertinggal` : "";
+      const wk = document.getElementById("rekodWeekSummary");
+      wk.innerHTML = "";
+      const wkSpan = document.createElement("span");
+      if (!daysShown) {
+        wkSpan.textContent = "Rekod bermula hari ini. Hari-hari sebelum ini tidak dikira.";
+      } else if (missedWeek) {
+        wkSpan.className = "bad";
+        wkSpan.textContent = `${missedWeek} waktu tertinggal dalam ${daysShown} hari lepas. Tekan ✗ untuk tukar kepada ✓ selepas qada.`;
+      } else {
+        wkSpan.className = "good";
+        wkSpan.textContent = `Tiada yang tertinggal dalam ${daysShown} hari lepas.`;
+      }
+      wk.appendChild(wkSpan);
+
+      // Ringkasan di halaman Utama
+      const u = document.getElementById("utamaRekod");
+      if (u) {
+        u.innerHTML = "";
+        FARDU_KEYS.forEach((k) => {
+          const st = solatStatus(today, k, now);
+          const chip = document.createElement("div");
+          chip.className = "utama-chip " + (st === "done" ? "done" : st === "missed" ? "missed" : st === "now" ? "now" : "");
+          chip.innerHTML = `<span class="ic"></span><span class="nm"></span>`;
+          chip.children[0].textContent = st === "done" ? "✓" : st === "missed" ? "✗" : st === "now" ? "●" : "○";
+          chip.children[1].textContent = labels[k];
+          u.appendChild(chip);
+        });
+        document.getElementById("utamaRekodCount").textContent = missedToday.length ? `${missedToday.length} tertinggal` : `${doneCount} / 5`;
+      }
+    }
+
+    // ===== Kompas kiblat ikut arah telefon =====
+    const compass = { heading: null, smooth: null, listening: false, gotData: false, timer: null, aligned: false, handler: null, evName: null };
+
+    function arahMataAngin(deg) {
+      const names = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"];
+      return names[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+    }
+
+    function screenAngle() {
+      try {
+        if (screen.orientation && typeof screen.orientation.angle === "number") return screen.orientation.angle;
+      } catch {}
+      return typeof window.orientation === "number" ? window.orientation : 0;
+    }
+
+    function onOrientation(e) {
+      let heading = null;
+      if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading; // iPhone: sudah dari Utara, ikut arah jam
+      } else if ((e.absolute || compass.evName === "deviceorientationabsolute") && typeof e.alpha === "number") {
+        heading = 360 - e.alpha; // Android: alpha lawan arah jam dari Utara
+      }
+      if (heading === null) return;
+      heading = (heading + screenAngle() + 360) % 360;
+      compass.gotData = true;
+      // Lancarkan pergerakan (ambil kira lompatan 359 -> 0)
+      if (compass.smooth === null) compass.smooth = heading;
+      else {
+        let diff = ((heading - compass.smooth + 540) % 360) - 180;
+        compass.smooth = (compass.smooth + diff * 0.25 + 360) % 360;
+      }
+      compass.heading = compass.smooth;
+      updateCompassView();
+    }
+
+    function setCompassStatus(text, ok) {
+      const el = document.getElementById("compassStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle("ok", Boolean(ok));
+    }
+
+    function updateCompassView() {
+      const rose = document.getElementById("compassRose");
+      const dial = document.getElementById("compassDial");
+      if (!rose || !dial) return;
+      const bearing = state.qiblaBearing || 0;
+      if (compass.heading === null) {
+        rose.style.transform = "rotate(0deg)";
+        dial.classList.remove("aligned");
+        return;
+      }
+      rose.style.transform = `rotate(${-compass.heading}deg)`;
+      const off = ((bearing - compass.heading + 540) % 360) - 180; // -180..180
+      const aligned = Math.abs(off) <= 5;
+      dial.classList.toggle("aligned", aligned);
+      if (aligned) {
+        setCompassStatus("✓ Tepat menghadap kiblat.", true);
+        if (!compass.aligned && navigator.vibrate) { try { navigator.vibrate(60); } catch {} }
+      } else {
+        const turn = off > 0 ? "kanan" : "kiri";
+        setCompassStatus(`Pusing ke ${turn} ${Math.round(Math.abs(off))}° lagi.`, false);
+      }
+      compass.aligned = aligned;
+    }
+
+    function attachCompass() {
+      if (compass.listening) return;
+      compass.evName = ("ondeviceorientationabsolute" in window) ? "deviceorientationabsolute" : "deviceorientation";
+      compass.handler = onOrientation;
+      window.addEventListener(compass.evName, compass.handler, true);
+      compass.listening = true;
+      compass.gotData = false;
+      setCompassStatus("Letak telefon mendatar dan pusing perlahan-lahan.", false);
+      clearTimeout(compass.timer);
+      compass.timer = setTimeout(() => {
+        if (!compass.gotData) {
+          setCompassStatus(`Kompas telefon tidak dapat dibaca. Guna sudut ${state.qiblaBearing}° dari Utara, atau buka apps kompas telefon.`, false);
+        }
+      }, 3500);
+    }
+
+    async function startCompass(fromButton) {
+      const btn = document.getElementById("btnCompass");
+      if (typeof window.DeviceOrientationEvent === "undefined") {
+        setCompassStatus(`Telefon ini tiada kompas. Guna sudut ${state.qiblaBearing}° dari Utara.`, false);
+        return;
+      }
+      // iPhone perlukan kebenaran dan mesti dari tekanan butang
+      if (typeof DeviceOrientationEvent.requestPermission === "function") {
+        if (!fromButton) {
+          if (btn) btn.hidden = false;
+          setCompassStatus("Tekan Hidupkan Kompas untuk guna kompas telefon.", false);
+          return;
+        }
+        try {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res !== "granted") {
+            setCompassStatus("Kebenaran kompas tidak diberi. Cuba tekan Hidupkan Kompas sekali lagi.", false);
+            return;
+          }
+        } catch {
+          setCompassStatus("Kompas tidak dapat dihidupkan.", false);
+          return;
+        }
+      }
+      if (btn) btn.hidden = true;
+      attachCompass();
+    }
+
+    function stopCompass() {
+      if (!compass.listening) return;
+      window.removeEventListener(compass.evName, compass.handler, true);
+      compass.listening = false;
+      clearTimeout(compass.timer);
+    }
+
     // ===== Halaman seperti apps (menu bawah) =====
     const PAGE_INFO = {
       utama: { title: "Waktu Solat", sub: "" },
-      jadual: { title: "Jadual Waktu Solat", sub: "Zon dan rekod solat fardu hari ini" },
-      kiblat: { title: "Arah Kiblat", sub: "Dikira dari zon yang dipilih" },
+      jadual: { title: "Jadual Waktu Solat", sub: "Waktu solat hari ini mengikut zon" },
+      kiblat: { title: "Arah Kiblat", sub: "Ikut kompas telefon" },
+      rekod: { title: "Rekod Solat", sub: "Tanda solat yang selesai, lihat yang tertinggal" },
       tetapan: { title: "Tetapan", sub: "Bunyi azan, alarm dan pasang apps" }
     };
 
@@ -2082,6 +2606,8 @@
       });
       document.getElementById("pageBarTitle").textContent = PAGE_INFO[name].title;
       document.getElementById("pageBarSub").textContent = PAGE_INFO[name].sub;
+      if (name === "kiblat") startCompass(false); else stopCompass();
+      if (name === "rekod" || name === "utama") renderRekod();
       const target = scrollToId ? document.getElementById(scrollToId) : null;
       if (target && !target.hidden) {
         requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -2161,8 +2687,11 @@
       state.currentDay = todayISO();
       populateZones();
       renderZoneInfo();
+      state.rekod = loadRekodAll();
+      state.fardu = loadFarduRecord();
+      state.soundPer = loadSoundPer();
       setTimeFormat(state.timeFormat);
-      setSoundMode(state.soundMode);
+      renderSoundSettings();
 
       setupPlatformUi();
       setupInstallUi();
