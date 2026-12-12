@@ -23,11 +23,14 @@ Halaman dalam apps:
 - **Jadual:** waktu solat hari ini dengan ikon bunyi setiap waktu, dan ringkasan solat hari ini di bawah.
 - **Rekod:** tanda solat yang sudah dibuat, lihat yang tertinggal hari ini dan 7 hari lepas, tekan ✗ untuk tukar kepada ✓ selepas qada.
 - **Kiblat:** kompas yang ikut arah telefon. Letak telefon mendatar dan pusing sehingga anak panah merah berada di bawah tanda di atas bulatan.
-- **Tetapan:** senarai tetapan: zon, format masa 12 jam, bunyi setiap waktu, alarm azan, uji bunyi, panduan kompas dan cara pasang.
+- **Tetapan:** senarai tetapan: zon, format masa 12 jam, bunyi setiap waktu, alarm azan, bunyi walaupun mod senyap, uji bunyi, panduan kompas dan cara pasang.
 
 Nota:
 - Buka apps sekurang-kurangnya sebulan sekali supaya jadual alarm diperbaharui (alarm dijadualkan 30 hari ke hadapan).
-- Jika telefon dalam mod senyap atau Jangan Ganggu, bunyi mengikut tetapan telefon.
+- **Bunyi Walaupun Mod Senyap** (Tetapan, apps Android sahaja, hidup secara asal): azan dan bunyi biasa dimainkan
+  melalui bunyi penggera (alarm) telefon, jadi tetap berbunyi dalam mod senyap, getar dan Jangan Ganggu.
+  Kuatnya ikut kelantangan penggera telefon. Ia tidak berbunyi jika kelantangan penggera kosong, atau jika Jangan Ganggu
+  ditetapkan untuk menyekat penggera (contohnya mod Senyap Sepenuhnya). Matikan suis ini jika mahu bunyi ikut mod senyap telefon.
 - Sesetengah telefon (Xiaomi, Oppo, Vivo, Huawei) menyekat apps di latar. Jika alarm tidak berbunyi,
   buka Tetapan > Apps > Waktu Solat > Bateri dan pilih **Tiada sekatan**.
 

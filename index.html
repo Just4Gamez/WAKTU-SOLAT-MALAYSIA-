@@ -930,6 +930,7 @@
     .set-sub b { color: var(--bronze-deep); }
     .set-sub.alarm-status { margin-top: 0; font-size: 12.5px; color: var(--ink-muted); }
     .alarm-group:not(.off) .alarm-status { color: var(--done-ink); }
+    .set-sub.set-warn { color: #A33A2B; font-weight: 600; }
     .set-chev { flex-shrink: 0; width: 20px; height: 20px; color: var(--bronze-gold); transition: transform 0.18s ease; }
     .set-group[open] > summary .set-chev { transform: rotate(90deg); }
     .set-group[open] > summary > .set-row { border-bottom-color: transparent; }
@@ -1323,6 +1324,19 @@
           </div>
         </details>
 
+        <!-- Apps Android: azan guna bunyi penggera supaya lepas mod senyap / Jangan Ganggu -->
+        <label class="set-row" for="lepasSenyapToggle" id="lepasSenyapRow" hidden>
+          <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 7.4-5.2"/><path d="M17.5 12.5v4l1.5 1.5H5l1.5-1.5"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/><path d="M16.6 2.6a3.9 3.9 0 1 0 4.8 4.8 4.2 4.2 0 0 1-4.8-4.8z" fill="currentColor" stroke="none"/></svg></span>
+          <span class="set-text">
+            <span class="set-title">Bunyi Walaupun Mod Senyap</span>
+            <span class="set-sub" id="lepasSenyapSub">Azan dan bunyi biasa guna bunyi penggera telefon.</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="lepasSenyapToggle" checked onchange="setLepasSenyap(this.checked)" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+
         <details class="set-group" id="setUji">
           <summary><span class="set-row">
             <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h3.5l4.5-4v13l-4.5-4H4.5z"/><path d="M16 9a4 4 0 0 1 0 6M18.6 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>
@@ -1604,6 +1618,7 @@
       rekod: "ws_rekod_solat",
       rekodStart: "ws_rekod_mula",
       alarmEnabled: "ws_alarm_enabled",
+      lepasSenyap: "ws_lepas_senyap",
       alarmInfo: "ws_alarm_info"
     };
 
@@ -1617,6 +1632,10 @@
     const IS_NATIVE = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
     const LocalNotif = IS_NATIVE && window.capacitorLocalNotifications ? window.capacitorLocalNotifications.LocalNotifications : null;
     const CapApp = IS_NATIVE && window.capacitorApp ? window.capacitorApp.App : null;
+    // Plugin kecil dalam apps Android: saluran yang main bunyi melalui aliran penggera (alarm)
+    const AzanSaluran = IS_NATIVE && typeof window.Capacitor.registerPlugin === "function" &&
+      typeof window.Capacitor.isPluginAvailable === "function" && window.Capacitor.isPluginAvailable("AzanSaluran")
+      ? window.Capacitor.registerPlugin("AzanSaluran") : null;
 
     // Saluran notifikasi Android. Bunyi saluran tidak boleh diubah selepas dibuat,
     // jadi naikkan nombor versi (v1 -> v2) jika fail bunyi ditukar.
@@ -1625,6 +1644,27 @@
       notifikasi_biasa: { id: "bunyi_biasa_v1", name: "Bunyi Biasa", description: "Bunyi loceng ringkas apabila masuk waktu solat", sound: "notifikasi.mp3", importance: 5, visibility: 1, vibration: true },
       senyap: { id: "senyap_v1", name: "Senyap", description: "Notifikasi tanpa bunyi apabila masuk waktu solat", importance: 2, visibility: 1, vibration: false }
     };
+    // Saluran yang sama tetapi guna bunyi penggera: tetap berbunyi dalam mod senyap/getar,
+    // dan dikira sebagai penggera dalam mod Jangan Ganggu.
+    const ALARM_CHANNELS_PENGGERA = {
+      azan_penuh: { id: "azan_penggera_v1", name: "Azan Penuh (walaupun mod senyap)", description: "Azan penuh melalui bunyi penggera, tetap berbunyi dalam mod senyap", sound: "azan.mp3", importance: 5, visibility: 1, vibration: true },
+      notifikasi_biasa: { id: "biasa_penggera_v1", name: "Bunyi Biasa (walaupun mod senyap)", description: "Bunyi loceng ringkas melalui bunyi penggera, tetap berbunyi dalam mod senyap", sound: "notifikasi.mp3", importance: 5, visibility: 1, vibration: true }
+    };
+    let penggeraChannelsOk = Boolean(AzanSaluran);
+
+    function lepasSenyapOn() {
+      try { return localStorage.getItem(LS_KEYS.lepasSenyap) !== "0"; } catch { return true; }
+    }
+
+    // Saluran untuk satu pilihan bunyi (azan_penuh / notifikasi_biasa / senyap)
+    function channelFor(mode) {
+      if (lepasSenyapOn() && penggeraChannelsOk && ALARM_CHANNELS_PENGGERA[mode]) return ALARM_CHANNELS_PENGGERA[mode];
+      return ALARM_CHANNELS[mode] || ALARM_CHANNELS.azan_penuh;
+    }
+
+    function alarmModeKey() {
+      return JSON.stringify({ bunyi: state.soundPer, lepas: lepasSenyapOn() && penggeraChannelsOk });
+    }
     const ALARM_DAYS_AHEAD = 30;
     const ALARM_TEST_ID = 1;
     const FARDU_KEYS = ["subuh", "zohor", "asar", "maghrib", "isyak"];
@@ -2395,6 +2435,13 @@
           await LocalNotif.createChannel(ch);
         } catch {}
       }
+      if (AzanSaluran) {
+        let ok = true;
+        for (const ch of Object.values(ALARM_CHANNELS_PENGGERA)) {
+          try { await AzanSaluran.createAlarmChannel(ch); } catch { ok = false; }
+        }
+        penggeraChannelsOk = ok;
+      }
     }
 
     async function exactAlarmAllowed() {
@@ -2445,7 +2492,7 @@
       if (!force) {
         try {
           const info = JSON.parse(localStorage.getItem(LS_KEYS.alarmInfo) || "null");
-          if (info && info.zone === state.zone && info.mode === JSON.stringify(state.soundPer) && Date.now() - info.at < 6 * 3600000) {
+          if (info && info.zone === state.zone && info.mode === alarmModeKey() && Date.now() - info.at < 6 * 3600000) {
             showAlarmInfo(info);
             return;
           }
@@ -2478,7 +2525,7 @@
           id: alarmIdFor(p.at, p.key),
           title: `Masuk Waktu ${p.label}`,
           body: `Zon ${state.zone} • ${formatHhMm(dateToHhMm(p.at))}`,
-          channelId: (ALARM_CHANNELS[state.soundPer[p.key]] || ALARM_CHANNELS.azan_penuh).id,
+          channelId: channelFor(state.soundPer[p.key]).id,
           smallIcon: "ic_stat_azan",
           autoCancel: true,
           isExactNotification: exact,
@@ -2489,7 +2536,7 @@
         }
 
         const last = upcoming[upcoming.length - 1].at;
-        const info = { zone: state.zone, mode: JSON.stringify(state.soundPer), at: Date.now(), count: notifications.length, until: last.getTime(), next: upcoming[0].at.getTime(), nextLabel: upcoming[0].label, exact };
+        const info = { zone: state.zone, mode: alarmModeKey(), at: Date.now(), count: notifications.length, until: last.getTime(), next: upcoming[0].at.getTime(), nextLabel: upcoming[0].label, exact };
         localStorage.setItem(LS_KEYS.alarmInfo, JSON.stringify(info));
         showAlarmInfo(info);
       } catch (err) {
@@ -2544,7 +2591,7 @@
         const nextP = getNextPrayer(new Date());
         const nextKey = FARDU_KEYS.includes(nextP.key) ? nextP.key : "subuh";
         const mode = state.soundPer[nextKey] || "azan_penuh";
-        const channel = ALARM_CHANNELS[mode] || ALARM_CHANNELS.azan_penuh;
+        const channel = channelFor(mode);
         await LocalNotif.schedule({
           notifications: [{
             id: ALARM_TEST_ID,
@@ -2933,13 +2980,61 @@
       }
     }
 
-    function setupPlatformUi() {
+    function soundNoteNative() {
+      const base = "Selepas Alarm Azan diaktifkan, azan berbunyi tepat pada waktunya walaupun skrin dikunci atau apps ditutup.";
+      const senyap = AzanSaluran && lepasSenyapOn()
+        ? " Azan dan bunyi biasa guna bunyi penggera telefon, jadi tetap berbunyi dalam mod senyap dan Jangan Ganggu. Kuatnya ikut kelantangan penggera (alarm) telefon."
+        : " Jika telefon dalam mod senyap atau Jangan Ganggu, bunyi mengikut tetapan telefon.";
+      return base + senyap + " Buka apps sekurang-kurangnya sebulan sekali supaya jadual alarm diperbaharui.";
+    }
+
+    // Kemas kini suis "Bunyi Walaupun Mod Senyap" dan beri amaran jika azan mungkin tak kedengaran
+    async function updateLepasSenyapUi() {
+      if (!IS_NATIVE) return;
+      const on = lepasSenyapOn();
+      const toggle = document.getElementById("lepasSenyapToggle");
+      const sub = document.getElementById("lepasSenyapSub");
       const note = document.getElementById("soundHelperNote");
+      if (note) note.textContent = soundNoteNative();
+      if (!toggle || !sub) return;
+      toggle.checked = on;
+      let text = on
+        ? "Hidup. Azan dan bunyi biasa tetap berbunyi dalam mod senyap dan Jangan Ganggu."
+        : "Mati. Bunyi ikut mod senyap dan Jangan Ganggu telefon.";
+      let warn = false;
+      if (on && AzanSaluran) {
+        try {
+          const st = await AzanSaluran.getSoundState();
+          if (st && st.interruptionFilter === 3) {
+            text = "Telefon dalam mod Senyap Sepenuhnya, jadi azan tidak akan berbunyi. Tukar Jangan Ganggu kepada mod yang benarkan penggera.";
+            warn = true;
+          } else if (st && st.alarmVolume === 0) {
+            text = "Kelantangan penggera (alarm) telefon kosong, jadi azan tidak kedengaran. Naikkan kelantangan penggera.";
+            warn = true;
+          }
+        } catch {}
+      }
+      sub.textContent = text;
+      sub.classList.toggle("set-warn", warn);
+    }
+
+    async function setLepasSenyap(on) {
+      try { localStorage.setItem(LS_KEYS.lepasSenyap, on ? "1" : "0"); } catch {}
+      await updateLepasSenyapUi();
+      showToast(on ? "Azan akan berbunyi walaupun mod senyap" : "Bunyi azan kini ikut mod senyap telefon");
+      if (LocalNotif) {
+        await ensureAlarmChannels();
+        await rescheduleAlarms(true);
+      }
+    }
+
+    function setupPlatformUi() {
       if (IS_NATIVE) {
         document.getElementById("alarmBox").hidden = false;
         document.getElementById("customSoundBox").hidden = true;
         document.getElementById("btnNotifyPerm").hidden = true;
-        note.textContent = "Selepas Alarm Azan diaktifkan, azan berbunyi tepat pada waktunya walaupun skrin dikunci atau apps ditutup. Jika telefon dalam mod senyap atau Jangan Ganggu, bunyi mengikut tetapan telefon. Buka apps sekurang-kurangnya sebulan sekali supaya jadual alarm diperbaharui.";
+        document.getElementById("lepasSenyapRow").hidden = !AzanSaluran;
+        updateLepasSenyapUi();
         if (localStorage.getItem(LS_KEYS.alarmEnabled) === "1") {
           setAlarmStatus("Menyemak alarm...", true);
         }
@@ -2983,6 +3078,7 @@
         await rescheduleAlarms(false);
         if (CapApp) {
           CapApp.addListener("resume", async () => {
+            updateLepasSenyapUi();
             await refreshPrayerTimes(false);
             await rescheduleAlarms(false);
           });

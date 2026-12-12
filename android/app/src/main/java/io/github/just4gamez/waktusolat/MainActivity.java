@@ -8,6 +8,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Plugin sendiri: saluran azan melalui bunyi penggera (lepas mod senyap)
+        registerPlugin(AzanSaluranPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
