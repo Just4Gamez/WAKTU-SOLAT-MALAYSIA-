@@ -1,5 +1,5 @@
 // Service worker: simpan apps & bunyi dalam telefon supaya boleh dibuka tanpa internet.
-const CACHE = "waktu-solat-v1";
+const CACHE = "waktu-solat-v2";
 const ASSETS = [
   "./",
   "./index.html",

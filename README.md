@@ -14,7 +14,7 @@ jadi tak perlu muat naik fail setiap kali.
 1. Buka tab **Releases** repositori ini di telefon dan muat turun `waktu-solat.apk`
    (atau dari tab **Actions** > larian terkini > `waktu-solat-apk`).
 2. Buka fail itu. Jika telefon bertanya, benarkan **Pasang apps tidak diketahui** untuk pelayar/Fail (sekali sahaja).
-3. Buka apps **Waktu Solat**, pilih zon, kemudian tekan **Aktifkan Alarm Azan** dan benarkan notifikasi.
+3. Buka apps **Waktu Solat**. Pilih zon di halaman **Jadual**, kemudian di halaman **Tetapan** tekan **Aktifkan Alarm Azan** dan benarkan notifikasi.
 4. Tekan **Uji Alarm (10 saat)** dan kunci skrin untuk dengar bunyinya.
 
 Nota:
