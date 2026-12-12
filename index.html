@@ -1076,23 +1076,6 @@
         </div>
       </section>
 
-      <!-- Pemilih Zon JAKIM -->
-      <section class="card" data-page="jadual">
-        <div class="card-header">
-          <h2 class="card-title">Zon Waktu Solat (JAKIM)</h2>
-          <span class="card-badge" id="zoneBadge">SGR01</span>
-        </div>
-        <select id="zoneSelect" class="zone-select" aria-label="Pilih Zon Waktu Solat"></select>
-        <div class="zone-summary">
-          <span class="zone-code" id="zoneCodeChip">SGR01</span>
-          <div class="zone-areas" id="zoneAreasText">SELANGOR — Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam</div>
-        </div>
-        <div class="sync-bar">
-          <span id="syncStatus">Menyelaraskan jadual waktu solat...</span>
-          <button type="button" class="btn-sm" onclick="refreshPrayerTimes(true)">Kemaskini</button>
-        </div>
-      </section>
-
       <!-- Kiraan Undur Waktu Seterusnya -->
       <section class="card" data-page="utama">
         <div class="next-box">
@@ -1119,16 +1102,20 @@
         <div class="next-zone" id="nextZone">Zon SGR01</div>
       </section>
 
-      <!-- Ringkasan rekod solat hari ini -->
+      <!-- Pemilih Zon JAKIM -->
       <section class="card" data-page="utama">
         <div class="card-header">
-          <h2 class="card-title">Solat Hari Ini</h2>
-          <span class="card-badge" id="utamaRekodCount">0 / 5</span>
+          <h2 class="card-title">Zon Waktu Solat (JAKIM)</h2>
+          <span class="card-badge" id="zoneBadge">SGR01</span>
         </div>
-        <div class="utama-rekod" id="utamaRekod"></div>
-        <div class="action-grid card-actions">
-          <button type="button" class="btn-primary" onclick="showPage('rekod')">Tanda solat</button>
-          <button type="button" class="btn-secondary" onclick="showPage('kiblat')">Arah Kiblat</button>
+        <select id="zoneSelect" class="zone-select" aria-label="Pilih Zon Waktu Solat"></select>
+        <div class="zone-summary">
+          <span class="zone-code" id="zoneCodeChip">SGR01</span>
+          <div class="zone-areas" id="zoneAreasText">SELANGOR — Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam</div>
+        </div>
+        <div class="sync-bar">
+          <span id="syncStatus">Menyelaraskan jadual waktu solat...</span>
+          <button type="button" class="btn-sm" onclick="refreshPrayerTimes(true)">Kemaskini</button>
         </div>
       </section>
 
@@ -1142,6 +1129,18 @@
           <div class="progress-fill" id="farduProgress"></div>
         </div>
         <div class="prayer-rows" id="prayerRows"></div>
+      </section>
+
+      <!-- Ringkasan rekod solat hari ini -->
+      <section class="card" data-page="jadual">
+        <div class="card-header">
+          <h2 class="card-title">Solat Hari Ini</h2>
+          <span class="card-badge" id="utamaRekodCount">0 / 5</span>
+        </div>
+        <div class="utama-rekod" id="utamaRekod"></div>
+        <div class="card-actions">
+          <button type="button" class="btn-primary" onclick="showPage('rekod')" style="width:100%;">Tanda solat di halaman Rekod</button>
+        </div>
       </section>
 
       <!-- Tetapan Bunyi Notifikasi & Muat Naik MP3 -->
@@ -1416,7 +1415,7 @@
     // Saluran notifikasi Android. Bunyi saluran tidak boleh diubah selepas dibuat,
     // jadi naikkan nombor versi (v1 -> v2) jika fail bunyi ditukar.
     const ALARM_CHANNELS = {
-      azan_penuh: { id: "azan_penuh_v1", name: "Azan Penuh", description: "Azan penuh apabila masuk waktu solat", sound: "azan.mp3", importance: 5, visibility: 1, vibration: true },
+      azan_penuh: { id: "azan_penuh_v2", name: "Azan Penuh", description: "Azan penuh apabila masuk waktu solat", sound: "azan.mp3", importance: 5, visibility: 1, vibration: true },
       notifikasi_biasa: { id: "bunyi_biasa_v1", name: "Bunyi Biasa", description: "Bunyi loceng ringkas apabila masuk waktu solat", sound: "notifikasi.mp3", importance: 5, visibility: 1, vibration: true },
       senyap: { id: "senyap_v1", name: "Senyap", description: "Notifikasi tanpa bunyi apabila masuk waktu solat", importance: 2, visibility: 1, vibration: false }
     };
@@ -2128,6 +2127,10 @@
 
     async function ensureAlarmChannels() {
       if (!LocalNotif) return;
+      // Saluran lama dengan bunyi azan versi lama
+      for (const oldId of ["azan_penuh_v1"]) {
+        try { await LocalNotif.deleteChannel({ id: oldId }); } catch {}
+      }
       for (const ch of Object.values(ALARM_CHANNELS)) {
         try {
           await LocalNotif.createChannel(ch);
