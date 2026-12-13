@@ -55,3 +55,6 @@ jobs:
             --title "Apps Waktu Solat (APK terkini)" \
             --notes "Muat turun waktu-solat.apk di bawah dan buka di telefon Android untuk pasang."
           gh release upload apk-terkini waktu-solat.apk --clobber
+          # Apps semak fail ini untuk tahu ada versi baru (dimuat naik selepas APK)
+          echo "{\"versionCode\": ${GITHUB_RUN_NUMBER}, \"commit\": \"${GITHUB_SHA}\"}" > versi.json
+          gh release upload apk-terkini versi.json --clobber

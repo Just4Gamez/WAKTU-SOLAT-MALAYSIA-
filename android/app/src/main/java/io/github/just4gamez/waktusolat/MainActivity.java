@@ -10,6 +10,9 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Plugin sendiri: saluran azan melalui bunyi penggera (lepas mod senyap)
         registerPlugin(AzanSaluranPlugin.class);
+        // Azan dimainkan oleh apps sendiri (kuat bunyi boleh dipilih) dan kemas kini dari GitHub
+        registerPlugin(AzanPenggeraPlugin.class);
+        registerPlugin(KemasKiniPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

@@ -930,7 +930,13 @@
     .set-sub b { color: var(--bronze-deep); }
     .set-sub.alarm-status { margin-top: 0; font-size: 12.5px; color: var(--ink-muted); }
     .alarm-group:not(.off) .alarm-status { color: var(--done-ink); }
-    .set-sub.set-warn { color: #A33A2B; font-weight: 600; }
+    .set-sub.set-warn, .sound-desc.set-warn { color: #A33A2B; font-weight: 600; }
+    .vol-line { display: flex; align-items: center; gap: 10px; }
+    .vol-line input[type="range"] { flex: 1; min-width: 0; accent-color: var(--bronze-mid); height: 28px; }
+    .vol-min { color: var(--ink-muted); font-weight: 700; }
+    .vol-val { min-width: 44px; text-align: right; font-weight: 700; color: var(--bronze-deep); font-variant-numeric: tabular-nums; }
+    .vol-check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13.5px; color: var(--ink-main); }
+    .vol-check input { width: 18px; height: 18px; accent-color: var(--bronze-mid); }
     .set-chev { flex-shrink: 0; width: 20px; height: 20px; color: var(--bronze-gold); transition: transform 0.18s ease; }
     .set-group[open] > summary .set-chev { transform: rotate(90deg); }
     .set-group[open] > summary > .set-row { border-bottom-color: transparent; }
@@ -1182,6 +1188,21 @@
 
     <main class="main-cards">
       <!-- Jemputan pasang apps (laman web sahaja) -->
+      <!-- Apps Android: versi baru ada di GitHub -->
+      <section class="card" data-page="utama" id="updateBanner" hidden>
+        <div class="install-banner">
+          <img src="icons/icon-192.png" alt="" />
+          <div class="grow">
+            <div class="sound-name">Versi baru apps ada</div>
+            <div class="sound-desc" id="updateBannerDesc">Tekan Kemas kini untuk pasang versi terbaru.</div>
+          </div>
+        </div>
+        <div class="action-grid card-actions">
+          <button type="button" class="btn-primary" id="btnUpdateBanner" onclick="installUpdate(true)">Kemas kini</button>
+          <button type="button" class="btn-secondary" onclick="document.getElementById('updateBanner').hidden = true">Nanti</button>
+        </div>
+      </section>
+
       <section class="card" data-page="utama" id="installBanner" hidden>
         <div class="install-banner">
           <img src="icons/icon-192.png" alt="" />
@@ -1305,6 +1326,33 @@
           </div>
         </details>
 
+        <details class="set-group" id="setKuat">
+          <summary><span class="set-row">
+            <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M14 9.5a3.5 3.5 0 0 1 0 5"/><path d="M16.8 7a7 7 0 0 1 0 10"/><path d="M19.6 4.5a10.5 10.5 0 0 1 0 15"/></svg></span>
+            <span class="set-text">
+              <span class="set-title">Kuat Bunyi Azan</span>
+              <span class="set-sub" id="kuatSub">80%</span>
+            </span>
+            <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </span></summary>
+          <div class="set-panel">
+            <div class="vol-line">
+              <span class="vol-min" aria-hidden="true">−</span>
+              <input type="range" id="kuatRange" min="10" max="100" step="5" value="80" aria-label="Kuat bunyi azan" oninput="previewKuatLabel(this.value)" onchange="setKuatBunyi(this.value)" />
+              <span class="vol-val" id="kuatVal">80%</span>
+            </div>
+            <label class="vol-check" id="kuatIkutRow" hidden>
+              <input type="checkbox" id="kuatIkutTelefon" onchange="setKuatIkutTelefon(this.checked)" />
+              Ikut kelantangan penggera (alarm) telefon
+            </label>
+            <div class="sound-desc" id="kuatDesc" style="margin-top:8px;">Kuat bunyi azan dan bunyi biasa apabila masuk waktu.</div>
+            <div class="action-grid card-actions">
+              <button type="button" class="btn-primary" onclick="cubaKuatBunyi()">Cuba Bunyi (10 saat)</button>
+              <button type="button" class="btn-secondary" onclick="stopTestSound()">Hentikan</button>
+            </div>
+          </div>
+        </details>
+
         <!-- Alarm azan (apps Android sahaja): berbunyi walaupun skrin dikunci -->
         <details class="set-group alarm-group off" id="alarmBox" hidden>
           <summary><span class="set-row">
@@ -1320,7 +1368,9 @@
               <button type="button" class="btn-primary" id="btnEnableAlarm" onclick="enableAlarms()">Aktifkan Alarm Azan</button>
               <button type="button" class="btn-secondary" id="btnExactAlarm" onclick="openExactAlarmSetting()" hidden>Benarkan Alarm Tepat</button>
               <button type="button" class="btn-secondary" id="btnTestAlarm" onclick="testAlarmSoon()" hidden>Uji Alarm (10 saat)</button>
+              <button type="button" class="btn-secondary" id="btnBateri" onclick="openBatterySetting()" hidden>Benarkan Berjalan di Latar</button>
             </div>
+            <div class="sound-desc set-warn" id="bateriNote" hidden style="margin-top:8px;">Penjimat bateri telefon mungkin menyekat azan. Tekan Benarkan Berjalan di Latar dan pilih Benarkan.</div>
           </div>
         </details>
 
@@ -1386,6 +1436,29 @@
           </span>
           <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>
+
+        <!-- Apps Android: kemas kini dari GitHub -->
+        <details class="set-group" id="setKemasKini" hidden>
+          <summary><span class="set-row">
+            <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4.5v4h-4"/><path d="M12 8.5v5l3 1.8"/></svg></span>
+            <span class="set-text">
+              <span class="set-title">Kemas Kini Apps</span>
+              <span class="set-sub" id="kemasKiniSub">Menyemak versi...</span>
+            </span>
+            <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </span></summary>
+          <div class="set-panel">
+            <label class="vol-check">
+              <input type="checkbox" id="autoUpdateToggle" checked onchange="setAutoUpdate(this.checked)" />
+              Kemas kini automatik bila apps dibuka
+            </label>
+            <div class="sound-desc" style="margin-top:8px;">Apps menyemak versi baru di GitHub. Kali pertama, telefon akan minta awak benarkan apps ini memasang kemas kini.</div>
+            <div class="action-grid card-actions">
+              <button type="button" class="btn-secondary" onclick="checkForUpdate(true)">Semak Sekarang</button>
+              <button type="button" class="btn-primary" id="btnKemasKini" onclick="installUpdate(true)" hidden>Kemas Kini Sekarang</button>
+            </div>
+          </div>
+        </details>
 
         <details class="set-group" id="setKompas">
           <summary><span class="set-row">
@@ -1619,6 +1692,11 @@
       rekodStart: "ws_rekod_mula",
       alarmEnabled: "ws_alarm_enabled",
       lepasSenyap: "ws_lepas_senyap",
+      kuat: "ws_kuat_bunyi",
+      kuatIkut: "ws_kuat_ikut_telefon",
+      autoUpdate: "ws_kemaskini_auto",
+      updateTried: "ws_kemaskini_dicuba",
+      updateCheckAt: "ws_kemaskini_semak",
       alarmInfo: "ws_alarm_info"
     };
 
@@ -1652,6 +1730,31 @@
     };
     let penggeraChannelsOk = Boolean(AzanSaluran);
 
+    // Plugin apps Android sendiri: azan dimainkan oleh apps (kuat bunyi boleh dipilih)
+    // dan kemas kini apps dari GitHub.
+    function capPlugin(name) {
+      return IS_NATIVE && typeof window.Capacitor.registerPlugin === "function" &&
+        typeof window.Capacitor.isPluginAvailable === "function" && window.Capacitor.isPluginAvailable(name)
+        ? window.Capacitor.registerPlugin(name) : null;
+    }
+    const AzanPenggera = capPlugin("AzanPenggera");
+    const KemasKini = capPlugin("KemasKini");
+    const SOUND_KIND = { azan_penuh: "azan", notifikasi_biasa: "notifikasi", senyap: "senyap" };
+
+    // Kuat bunyi azan: 10-100 (%), atau ikut kelantangan penggera telefon (apps Android)
+    function getKuat() {
+      let v = 80;
+      try { v = parseInt(localStorage.getItem(LS_KEYS.kuat) || "80", 10); } catch {}
+      if (!Number.isFinite(v)) v = 80;
+      return Math.min(100, Math.max(10, v));
+    }
+    function kuatIkutTelefon() {
+      try { return Boolean(AzanPenggera) && localStorage.getItem(LS_KEYS.kuatIkut) === "1"; } catch { return false; }
+    }
+    function effectiveKuat() {
+      return kuatIkutTelefon() ? -1 : getKuat();
+    }
+
     function lepasSenyapOn() {
       try { return localStorage.getItem(LS_KEYS.lepasSenyap) !== "0"; } catch { return true; }
     }
@@ -1663,7 +1766,7 @@
     }
 
     function alarmModeKey() {
-      return JSON.stringify({ bunyi: state.soundPer, lepas: lepasSenyapOn() && penggeraChannelsOk });
+      return JSON.stringify({ bunyi: state.soundPer, lepas: lepasSenyapOn() && penggeraChannelsOk, enjin: AzanPenggera ? "apps" : "notifikasi" });
     }
     const ALARM_DAYS_AHEAD = 30;
     const ALARM_TEST_ID = 1;
@@ -2027,6 +2130,7 @@
 
       if (url) {
         const audio = new Audio(url);
+        try { audio.volume = getKuat() / 100; } catch {}
         state.audioPlayer = audio;
         audio.play().then(() => {
           showToast(prayerLabel ? `Masuk waktu ${prayerLabel}` : `Memainkan: ${label}`);
@@ -2042,11 +2146,143 @@
     }
 
     function testSound(mode) {
-      playNotificationSound(null, mode || "azan_penuh");
+      mode = mode || "azan_penuh";
+      if (AzanPenggera) {
+        // Dengar bunyi sebenar apps: melalui bunyi penggera pada kuat bunyi yang dipilih
+        AzanPenggera.preview({ sound: SOUND_KIND[mode] || "azan", volume: effectiveKuat() })
+          .then(() => showToast(`Memainkan: ${SOUND_LABELS[mode] || "Azan"} (10 saat)`))
+          .catch(() => playNotificationSound(null, mode));
+        return;
+      }
+      playNotificationSound(null, mode);
     }
 
     function stopTestSound() {
       stopAudioPlayer();
+      if (AzanPenggera) AzanPenggera.stop().catch(() => {});
+    }
+
+    // ===== Kuat bunyi azan =====
+    function renderKuatUi() {
+      const v = getKuat();
+      const ikut = kuatIkutTelefon();
+      const range = document.getElementById("kuatRange");
+      if (!range) return;
+      range.value = String(v);
+      range.disabled = ikut;
+      document.getElementById("kuatVal").textContent = ikut ? "—" : `${v}%`;
+      document.getElementById("kuatIkutTelefon").checked = ikut;
+      document.getElementById("kuatIkutRow").hidden = !AzanPenggera;
+      document.getElementById("kuatSub").textContent = ikut ? "Ikut kelantangan penggera telefon" : `${v}%`;
+      document.getElementById("kuatDesc").textContent = AzanPenggera
+        ? (ikut
+          ? "Azan berbunyi ikut kelantangan penggera (alarm) telefon."
+          : "Semasa azan, apps tetapkan kelantangan penggera telefon kepada tahap ini, kemudian kembalikan seperti asal.")
+        : "Kuat bunyi azan dalam apps ini. Kelantangan telefon juga mesti dinaikkan.";
+    }
+
+    function previewKuatLabel(v) {
+      document.getElementById("kuatVal").textContent = `${v}%`;
+    }
+
+    async function saveKuatToApps() {
+      if (!AzanPenggera) return;
+      try { await AzanPenggera.setSettings({ volume: effectiveKuat(), lepasSenyap: lepasSenyapOn() }); } catch {}
+    }
+
+    async function setKuatBunyi(v) {
+      v = Math.min(100, Math.max(10, parseInt(v, 10) || 80));
+      try { localStorage.setItem(LS_KEYS.kuat, String(v)); } catch {}
+      renderKuatUi();
+      if (state.audioPlayer) { try { state.audioPlayer.volume = v / 100; } catch {} }
+      await saveKuatToApps();
+    }
+
+    async function setKuatIkutTelefon(on) {
+      try { localStorage.setItem(LS_KEYS.kuatIkut, on ? "1" : "0"); } catch {}
+      renderKuatUi();
+      updateLepasSenyapUi();
+      await saveKuatToApps();
+    }
+
+    function cubaKuatBunyi() {
+      testSound("azan_penuh");
+    }
+
+    // ===== Kemas kini apps dari GitHub (apps Android) =====
+    function autoUpdateOn() {
+      try { return localStorage.getItem(LS_KEYS.autoUpdate) !== "0"; } catch { return true; }
+    }
+
+    function setAutoUpdate(on) {
+      try { localStorage.setItem(LS_KEYS.autoUpdate, on ? "1" : "0"); } catch {}
+      showToast(on ? "Kemas kini automatik dihidupkan" : "Kemas kini automatik dimatikan");
+    }
+
+    let updateBusy = false;
+
+    async function checkForUpdate(manual) {
+      if (!KemasKini) return;
+      if (!manual) {
+        try {
+          const last = parseInt(localStorage.getItem(LS_KEYS.updateCheckAt) || "0", 10);
+          if (Date.now() - last < 3 * 3600000) return;
+        } catch {}
+      }
+      const sub = document.getElementById("kemasKiniSub");
+      if (manual) sub.textContent = "Menyemak versi...";
+      let res;
+      try {
+        res = await KemasKini.check();
+        try { localStorage.setItem(LS_KEYS.updateCheckAt, String(Date.now())); } catch {}
+      } catch {
+        sub.textContent = "Tidak dapat semak versi. Pastikan ada internet.";
+        if (manual) showToast("Tidak dapat semak versi baru. Pastikan ada internet.");
+        return;
+      }
+      const available = Boolean(res && res.available);
+      document.getElementById("btnKemasKini").hidden = !available;
+      document.getElementById("updateBanner").hidden = !available;
+      sub.textContent = available
+        ? `Versi baru ada (versi ${res.latest}). Versi awak: ${res.current}.`
+        : `Apps sudah terkini (versi ${res.current}).`;
+      if (!available) {
+        if (manual) showToast("Apps sudah versi terkini.");
+        return;
+      }
+      if (!manual && autoUpdateOn()) {
+        let tried = "";
+        try { tried = localStorage.getItem(LS_KEYS.updateTried) || ""; } catch {}
+        if (tried !== String(res.latest)) {
+          try { localStorage.setItem(LS_KEYS.updateTried, String(res.latest)); } catch {}
+          await installUpdate(false);
+        }
+      }
+    }
+
+    async function installUpdate(manual) {
+      if (!KemasKini || updateBusy) return;
+      updateBusy = true;
+      const desc = document.getElementById("updateBannerDesc");
+      try {
+        showToast("Memuat turun versi baru...");
+        desc.textContent = "Memuat turun versi baru...";
+        const res = await KemasKini.install({ openPermissionSetting: Boolean(manual) });
+        if (res && res.needPermission) {
+          desc.textContent = "Benarkan apps ini memasang kemas kini (sekali sahaja), kemudian tekan Kemas kini.";
+          document.getElementById("updateBanner").hidden = false;
+          if (manual) showToast("Hidupkan 'Benarkan dari sumber ini', kemudian kembali dan tekan Kemas kini.");
+        } else {
+          desc.textContent = "Memasang versi baru. Jika telefon bertanya, tekan Kemas kini atau Pasang.";
+          showToast("Memasang versi baru. Apps akan ditutup sekejap.");
+        }
+      } catch {
+        desc.textContent = "Kemas kini gagal. Cuba lagi bila ada internet.";
+        document.getElementById("updateBanner").hidden = false;
+        if (manual) showToast("Kemas kini gagal. Cuba lagi.");
+      } finally {
+        updateBusy = false;
+      }
     }
 
     async function requestNotifyPermission() {
@@ -2521,6 +2757,23 @@
           return;
         }
 
+        if (AzanPenggera) {
+          // Apps mainkan azan sendiri sampai habis, pada kuat bunyi yang dipilih
+          const alarms = upcoming.map((p) => ({
+            id: alarmIdFor(p.at, p.key),
+            at: p.at.getTime(),
+            title: `Masuk Waktu ${p.label}`,
+            body: `Zon ${state.zone} • ${formatHhMm(dateToHhMm(p.at))}`,
+            sound: SOUND_KIND[state.soundPer[p.key]] || "azan"
+          }));
+          await AzanPenggera.schedule({ alarms, volume: effectiveKuat(), lepasSenyap: lepasSenyapOn() });
+          const last = upcoming[upcoming.length - 1].at;
+          const info = { zone: state.zone, mode: alarmModeKey(), at: Date.now(), count: alarms.length, until: last.getTime(), next: upcoming[0].at.getTime(), nextLabel: upcoming[0].label, exact };
+          localStorage.setItem(LS_KEYS.alarmInfo, JSON.stringify(info));
+          showAlarmInfo(info);
+          return;
+        }
+
         const notifications = upcoming.map((p) => ({
           id: alarmIdFor(p.at, p.key),
           title: `Masuk Waktu ${p.label}`,
@@ -2555,6 +2808,23 @@
       document.getElementById("btnEnableAlarm").hidden = true;
       document.getElementById("btnExactAlarm").hidden = Boolean(info.exact);
       document.getElementById("btnTestAlarm").hidden = false;
+      updateBateriUi();
+    }
+
+    // Penjimat bateri boleh menyekat azan pada sesetengah telefon
+    async function updateBateriUi() {
+      if (!AzanPenggera) return;
+      try {
+        const st = await AzanPenggera.getState();
+        const restricted = Boolean(st && st.batteryRestricted);
+        document.getElementById("btnBateri").hidden = !restricted;
+        document.getElementById("bateriNote").hidden = !restricted;
+      } catch {}
+    }
+
+    async function openBatterySetting() {
+      if (!AzanPenggera) return;
+      try { await AzanPenggera.openBatterySetting(); } catch {}
     }
 
     async function enableAlarms() {
@@ -2591,6 +2861,19 @@
         const nextP = getNextPrayer(new Date());
         const nextKey = FARDU_KEYS.includes(nextP.key) ? nextP.key : "subuh";
         const mode = state.soundPer[nextKey] || "azan_penuh";
+        const nextLabelUji = PRAYERS_LIST.find((p) => p.key === nextKey).label;
+        if (AzanPenggera) {
+          await AzanPenggera.setSettings({ volume: effectiveKuat(), lepasSenyap: lepasSenyapOn() });
+          await AzanPenggera.addAlarm({ alarm: {
+            id: ALARM_TEST_ID,
+            at: Date.now() + 10000,
+            title: "Uji Alarm Waktu Solat",
+            body: "Beginilah bunyi alarm apabila masuk waktu.",
+            sound: SOUND_KIND[mode] || "azan"
+          } });
+          showToast(`Alarm uji (${SOUND_LABELS[mode]}, seperti ${nextLabelUji}) dalam 10 saat. Kunci skrin sekarang.`);
+          return;
+        }
         const channel = channelFor(mode);
         await LocalNotif.schedule({
           notifications: [{
@@ -2983,9 +3266,11 @@
     function soundNoteNative() {
       const base = "Selepas Alarm Azan diaktifkan, azan berbunyi tepat pada waktunya walaupun skrin dikunci atau apps ditutup.";
       const senyap = AzanSaluran && lepasSenyapOn()
-        ? " Azan dan bunyi biasa guna bunyi penggera telefon, jadi tetap berbunyi dalam mod senyap dan Jangan Ganggu. Kuatnya ikut kelantangan penggera (alarm) telefon."
+        ? " Azan dan bunyi biasa guna bunyi penggera telefon, jadi tetap berbunyi dalam mod senyap dan Jangan Ganggu." +
+          (AzanPenggera && !kuatIkutTelefon() ? " Kuatnya ikut tetapan Kuat Bunyi Azan." : " Kuatnya ikut kelantangan penggera (alarm) telefon.")
         : " Jika telefon dalam mod senyap atau Jangan Ganggu, bunyi mengikut tetapan telefon.";
-      return base + senyap + " Buka apps sekurang-kurangnya sebulan sekali supaya jadual alarm diperbaharui.";
+      const main = AzanPenggera ? " Azan dimainkan sampai habis. Tekan Hentikan pada notifikasi untuk berhenti awal." : "";
+      return base + main + senyap + " Buka apps sekurang-kurangnya sebulan sekali supaya jadual alarm diperbaharui.";
     }
 
     // Kemas kini suis "Bunyi Walaupun Mod Senyap" dan beri amaran jika azan mungkin tak kedengaran
@@ -3008,7 +3293,7 @@
           if (st && st.interruptionFilter === 3) {
             text = "Telefon dalam mod Senyap Sepenuhnya, jadi azan tidak akan berbunyi. Tukar Jangan Ganggu kepada mod yang benarkan penggera.";
             warn = true;
-          } else if (st && st.alarmVolume === 0) {
+          } else if (st && st.alarmVolume === 0 && (!AzanPenggera || kuatIkutTelefon())) {
             text = "Kelantangan penggera (alarm) telefon kosong, jadi azan tidak kedengaran. Naikkan kelantangan penggera.";
             warn = true;
           }
@@ -3022,6 +3307,7 @@
       try { localStorage.setItem(LS_KEYS.lepasSenyap, on ? "1" : "0"); } catch {}
       await updateLepasSenyapUi();
       showToast(on ? "Azan akan berbunyi walaupun mod senyap" : "Bunyi azan kini ikut mod senyap telefon");
+      await saveKuatToApps();
       if (LocalNotif) {
         await ensureAlarmChannels();
         await rescheduleAlarms(true);
@@ -3034,6 +3320,8 @@
         document.getElementById("customSoundBox").hidden = true;
         document.getElementById("btnNotifyPerm").hidden = true;
         document.getElementById("lepasSenyapRow").hidden = !AzanSaluran;
+        document.getElementById("setKemasKini").hidden = !KemasKini;
+        document.getElementById("autoUpdateToggle").checked = autoUpdateOn();
         updateLepasSenyapUi();
         if (localStorage.getItem(LS_KEYS.alarmEnabled) === "1") {
           setAlarmStatus("Menyemak alarm...", true);
@@ -3051,6 +3339,7 @@
       setTimeFormat(state.timeFormat);
       renderSoundSettings();
       renderBunyiLegend();
+      renderKuatUi();
 
       setupPlatformUi();
       setupInstallUi();
@@ -3076,9 +3365,12 @@
       if (IS_NATIVE) {
         await ensureAlarmChannels();
         await rescheduleAlarms(false);
+        checkForUpdate(false);
         if (CapApp) {
           CapApp.addListener("resume", async () => {
             updateLepasSenyapUi();
+            updateBateriUi();
+            checkForUpdate(false);
             await refreshPrayerTimes(false);
             await rescheduleAlarms(false);
           });
