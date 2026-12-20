@@ -1392,13 +1392,16 @@
             <span class="set-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h3.5l4.5-4v13l-4.5-4H4.5z"/><path d="M16 9a4 4 0 0 1 0 6M18.6 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>
             <span class="set-text">
               <span class="set-title">Uji Bunyi</span>
-              <span class="set-sub">Dengar azan atau bunyi biasa sekarang</span>
+              <span class="set-sub">Dengar azan Subuh, azan waktu lain atau bunyi biasa sekarang</span>
             </span>
             <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
           </span></summary>
           <div class="set-panel">
             <div class="action-grid">
-              <button type="button" class="btn-primary" onclick="testSound('azan_penuh')">Uji Azan</button>
+              <button type="button" class="btn-primary" onclick="testSound('azan_penuh', 'subuh')">Uji Azan Subuh</button>
+              <button type="button" class="btn-primary" onclick="testSound('azan_penuh')">Uji Azan Waktu Lain</button>
+            </div>
+            <div class="action-grid card-actions">
               <button type="button" class="btn-secondary" onclick="testSound('notifikasi_biasa')">Uji Bunyi Biasa</button>
             </div>
             <div class="action-grid card-actions">
@@ -1703,6 +1706,7 @@
     // Bunyi yang sudah tersimpan bersama apps (tak perlu muat naik)
     const BUNDLED_SOUNDS = {
       azan_penuh: "sounds/azan.mp3",
+      azan_subuh: "sounds/azan_subuh.mp3",
       notifikasi_biasa: "sounds/notifikasi.mp3"
     };
 
@@ -1740,6 +1744,11 @@
     const AzanPenggera = capPlugin("AzanPenggera");
     const KemasKini = capPlugin("KemasKini");
     const SOUND_KIND = { azan_penuh: "azan", notifikasi_biasa: "notifikasi", senyap: "senyap" };
+    // Subuh guna azan Subuh sendiri; waktu lain guna azan biasa (kedua-duanya diikuti doa selepas azan)
+    function soundKindFor(key, mode) {
+      const kind = SOUND_KIND[mode] || "azan";
+      return kind === "azan" && key === "subuh" ? "azan_subuh" : kind;
+    }
 
     // Kuat bunyi azan: 10-100 (%), atau ikut kelantangan penggera telefon (apps Android)
     function getKuat() {
@@ -2110,7 +2119,7 @@
       } catch {}
     }
 
-    function playNotificationSound(prayerLabel, mode) {
+    function playNotificationSound(prayerLabel, mode, key) {
       stopAudioPlayer();
       mode = mode || "azan_penuh";
       if (mode === "senyap") {
@@ -2123,9 +2132,12 @@
       if (mode === "azan_penuh" && state.mp3Blob && !IS_NATIVE) {
         url = URL.createObjectURL(state.mp3Blob);
         label = state.mp3Name;
+      } else if (mode === "azan_penuh" && key === "subuh" && state.soundUrls.azan_subuh) {
+        url = state.soundUrls.azan_subuh;
+        label = "Azan Subuh";
       } else if (state.soundUrls[mode]) {
         url = state.soundUrls[mode];
-        label = mode === "azan_penuh" ? "Azan Penuh" : "Bunyi Biasa";
+        label = mode === "azan_penuh" ? "Azan" : "Bunyi Biasa";
       }
 
       if (url) {
@@ -2145,16 +2157,17 @@
       if (prayerLabel) showToast(`Masuk waktu ${prayerLabel}`);
     }
 
-    function testSound(mode) {
+    function testSound(mode, key) {
       mode = mode || "azan_penuh";
+      const kind = soundKindFor(key, mode);
       if (AzanPenggera) {
         // Dengar bunyi sebenar apps: melalui bunyi penggera pada kuat bunyi yang dipilih
-        AzanPenggera.preview({ sound: SOUND_KIND[mode] || "azan", volume: effectiveKuat() })
-          .then(() => showToast(`Memainkan: ${SOUND_LABELS[mode] || "Azan"} (10 saat)`))
-          .catch(() => playNotificationSound(null, mode));
+        AzanPenggera.preview({ sound: kind, volume: effectiveKuat() })
+          .then(() => showToast(`Memainkan: ${kind === "azan_subuh" ? "Azan Subuh" : (SOUND_LABELS[mode] || "Azan")} (10 saat)`))
+          .catch(() => playNotificationSound(null, mode, key));
         return;
       }
-      playNotificationSound(null, mode);
+      playNotificationSound(null, mode, key);
     }
 
     function stopTestSound() {
@@ -2490,7 +2503,7 @@
           // Apps Android: alarm sistem sudah bunyikan azan, jangan main dua kali.
           if (IS_NATIVE && localStorage.getItem(LS_KEYS.alarmEnabled) === "1") continue;
           if (!state.timingsFromApi) continue;
-          playNotificationSound(p.label, state.soundPer[p.key]);
+          playNotificationSound(p.label, state.soundPer[p.key], p.key);
           if (!IS_NATIVE && "Notification" in window && Notification.permission === "granted") {
             try {
               new Notification(`Masuk Waktu ${p.label}`, {
@@ -2764,7 +2777,7 @@
             at: p.at.getTime(),
             title: `Masuk Waktu ${p.label}`,
             body: `Zon ${state.zone} • ${formatHhMm(dateToHhMm(p.at))}`,
-            sound: SOUND_KIND[state.soundPer[p.key]] || "azan"
+            sound: soundKindFor(p.key, state.soundPer[p.key])
           }));
           await AzanPenggera.schedule({ alarms, volume: effectiveKuat(), lepasSenyap: lepasSenyapOn() });
           const last = upcoming[upcoming.length - 1].at;
@@ -2869,7 +2882,7 @@
             at: Date.now() + 10000,
             title: "Uji Alarm Waktu Solat",
             body: "Beginilah bunyi alarm apabila masuk waktu.",
-            sound: SOUND_KIND[mode] || "azan"
+            sound: soundKindFor(nextKey, mode)
           } });
           showToast(`Alarm uji (${SOUND_LABELS[mode]}, seperti ${nextLabelUji}) dalam 10 saat. Kunci skrin sekarang.`);
           return;

@@ -272,7 +272,7 @@ public class AzanService extends Service implements MediaPlayer.OnCompletionList
             }
         }
 
-        String raw = "notifikasi".equals(sound) ? "notifikasi" : "azan";
+        String raw = "notifikasi".equals(sound) ? "notifikasi" : ("azan_subuh".equals(sound) ? "azan_subuh" : "azan");
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(attrs);

@@ -6,8 +6,10 @@ Boleh digunakan dalam dua bentuk:
 1. **Apps Android (APK)** — azan berbunyi tepat pada waktunya walaupun skrin dikunci atau apps ditutup.
 2. **Apps skrin utama (pelayar)** — untuk iPhone atau telefon lain. Azan berbunyi bila apps sedang terbuka.
 
-Bunyi azan (`sounds/azan.mp3`) dan bunyi biasa (`sounds/notifikasi.mp3`) sudah tersimpan dalam apps,
-jadi tak perlu muat naik fail setiap kali.
+Bunyi azan sudah tersimpan dalam apps, jadi tak perlu muat naik fail setiap kali:
+- `sounds/azan_subuh.mp3`: azan Subuh, diikuti doa selepas azan.
+- `sounds/azan.mp3`: azan Zohor, Asar, Maghrib dan Isyak, diikuti doa selepas azan.
+- `sounds/notifikasi.mp3`: bunyi biasa.
 
 ## Pasang apps Android
 

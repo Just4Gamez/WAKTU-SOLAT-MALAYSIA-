@@ -1,5 +1,5 @@
 // Service worker: simpan apps & bunyi dalam telefon supaya boleh dibuka tanpa internet.
-const CACHE = "waktu-solat-v6";
+const CACHE = "waktu-solat-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +9,8 @@ const ASSETS = [
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
   "./sounds/notifikasi.mp3",
-  "./sounds/azan.mp3"
+  "./sounds/azan.mp3",
+  "./sounds/azan_subuh.mp3"
 ];
 
 self.addEventListener("install", (event) => {
