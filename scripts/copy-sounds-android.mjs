@@ -7,7 +7,7 @@ const root = process.cwd();
 const raw = join(root, "android", "app", "src", "main", "res", "raw");
 mkdirSync(raw, { recursive: true });
 
-const sounds = ["azan.mp3", "notifikasi.mp3"];
+const sounds = ["azan.mp3", "azan_subuh.mp3", "notifikasi.mp3"];
 let missing = false;
 for (const name of sounds) {
   const src = join(root, "sounds", name);
