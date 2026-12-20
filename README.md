@@ -13,6 +13,9 @@ Bunyi azan sudah tersimpan dalam apps, jadi tak perlu muat naik fail setiap kali
 
 ## Pasang apps Android
 
+Pautan untuk dikongsi (keluar gambar ikon apps di WhatsApp):
+https://just4gamez.github.io/WAKTU-SOLAT-MALAYSIA-/pasang/
+
 1. Buka tab **Releases** repositori ini di telefon dan muat turun `waktu-solat.apk`
    (atau dari tab **Actions** > larian terkini > `waktu-solat-apk`).
 2. Buka fail itu. Jika telefon bertanya, benarkan **Pasang apps tidak diketahui** untuk pelayar/Fail (sekali sahaja).

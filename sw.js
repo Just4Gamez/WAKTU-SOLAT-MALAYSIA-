@@ -1,5 +1,5 @@
 // Service worker: simpan apps & bunyi dalam telefon supaya boleh dibuka tanpa internet.
-const CACHE = "waktu-solat-v7";
+const CACHE = "waktu-solat-v8";
 const ASSETS = [
   "./",
   "./index.html",
@@ -35,6 +35,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   // Jadual waktu solat & fon: ambil dari internet, apps sendiri simpan salinan jadual.
   if (url.origin !== self.location.origin) return;
+
+  // Halaman lain (contoh halaman muat turun /pasang/): terus dari internet, jangan simpan sebagai apps.
+  const scopePath = new URL(self.registration.scope).pathname;
+  if (req.mode === "navigate" && url.pathname !== scopePath && url.pathname !== scopePath + "index.html") return;
 
   // Halaman utama: cuba versi terbaru dahulu, guna simpanan jika tiada internet.
   if (req.mode === "navigate") {
